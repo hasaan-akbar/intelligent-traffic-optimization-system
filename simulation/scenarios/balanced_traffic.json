@@ -1,0 +1,13 @@
+{
+    "name": "balanced",
+    "description": "Equal demand on all four approaches, heavy but below the saturation point of the fixed-time plan.",
+    "route_set": "high",
+    "scale": 2.5,
+    "approach_multipliers": {
+        "north": 1.0,
+        "east": 1.0,
+        "south": 1.0,
+        "west": 1.0
+    },
+    "end_time": 3600
+}

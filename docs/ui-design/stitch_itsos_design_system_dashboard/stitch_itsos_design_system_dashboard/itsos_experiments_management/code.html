@@ -1,0 +1,550 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Experiments — ITSOS</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#B4C5FF',
+        'on-primary': '#002A78',
+        'primary-container': '#2563EB',
+        'on-primary-container': '#FFFFFF',
+        'secondary': '#A3ABC4',
+        'on-secondary': '#131B2E',
+        'secondary-container': '#222A3D',
+        'on-secondary-container': '#DAE2FD',
+        'success': '#34D399',
+        'on-success': '#022C22',
+        'success-container': '#064E3B',
+        'on-success-container': '#A7F3D0',
+        'warning': '#FBBF24',
+        'on-warning': '#451A03',
+        'warning-container': '#78350F',
+        'on-warning-container': '#FDE68A',
+        'error': '#F87171',
+        'on-error': '#450A0A',
+        'error-container': '#7F1D1D',
+        'on-error-container': '#FECACA',
+        'background': '#0B1326',
+        'on-background': '#DAE2FD',
+        'surface': '#0B1326',
+        'surface-container-lowest': '#060E20',
+        'surface-container-low': '#131B2E',
+        'surface-container': '#171F33',
+        'surface-container-high': '#222A3D',
+        'surface-container-highest': '#2D3449',
+        'on-surface': '#DAE2FD',
+        'on-surface-variant': '#A3ABC4',
+        'outline': '#8D90A0',
+        'outline-variant': '#333C52',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '12px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-sm': ['16px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['11px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+
+  <div class="min-h-[1024px] flex bg-surface text-on-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Persistent Left Sidebar (Verbatim Shell) -->
+    <aside id="app-sidebar" aria-label="Primary Navigation" class="hidden lg:flex lg:flex-col lg:w-64 lg:shrink-0 min-h-[1024px] bg-surface-container-lowest border-r border-outline-variant" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="h-16 px-5 flex items-center gap-3 border-b border-outline-variant shrink-0">
+        <div class="w-9 h-9 rounded bg-primary-container text-on-primary-container flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined text-[20px]">traffic</span>
+        </div>
+        <div class="flex flex-col min-w-0">
+          <span class="font-headline text-headline-sm text-on-surface tracking-tight" data-design-text-token="headline-sm">ITSOS</span>
+          <span class="font-label text-label-sm text-on-surface-variant truncate" data-design-text-token="label-sm">Signal Optimization</span>
+        </div>
+      </div>
+
+      <nav class="flex-1 px-3 py-4 flex flex-col gap-1 overflow-y-auto">
+        <a href="../dashboard/Dashboard.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high font-label text-label-lg transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">dashboard</span>
+          <span data-design-text-token="label-lg">Dashboard</span>
+        </a>
+        <a href="../intersections/Intersections.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high font-label text-label-lg transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">hub</span>
+          <span data-design-text-token="label-lg">Intersections</span>
+        </a>
+        <a href="../simulations/Simulations.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high font-label text-label-lg transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">directions_car</span>
+          <span data-design-text-token="label-lg">Simulations</span>
+        </a>
+        <a href="../video-analysis/VideoAnalysis.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high font-label text-label-lg transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">videocam</span>
+          <span data-design-text-token="label-lg">Video Analysis</span>
+        </a>
+        <a href="../ga-optimization/GAOptimization.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high font-label text-label-lg transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">genetics</span>
+          <span data-design-text-token="label-lg">GA Optimization</span>
+        </a>
+        <a href="../rl-training/RLTraining.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high font-label text-label-lg transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">neurology</span>
+          <span data-design-text-token="label-lg">RL Training</span>
+        </a>
+        <a href="#experiments" aria-current="page" class="flex items-center gap-3 px-3 py-2.5 rounded bg-primary-container text-on-primary-container font-label text-label-lg transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">science</span>
+          <span data-design-text-token="label-lg">Experiments</span>
+        </a>
+        <a href="#comparison" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high font-label text-label-lg transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">compare_arrows</span>
+          <span data-design-text-token="label-lg">Comparison</span>
+        </a>
+        <a href="../reports/Reports.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high font-label text-label-lg transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">assessment</span>
+          <span data-design-text-token="label-lg">Reports</span>
+        </a>
+        <a href="../settings/Settings.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high font-label text-label-lg transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">settings</span>
+          <span data-design-text-token="label-lg">Settings</span>
+        </a>
+      </nav>
+
+      <div class="p-3 border-t border-outline-variant shrink-0">
+        <a href="../login/Login.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:text-error hover:bg-error-container/30 font-label text-label-lg transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">logout</span>
+          <span data-design-text-token="label-lg">Logout</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Mobile/Tablet Navigation Drawer -->
+    <dialog id="mobile-nav-drawer" data-component-id="modal-drawer" data-component-type="modal" data-component-variant="drawer" aria-labelledby="mobile-nav-title" class="m-0 h-full max-h-none w-72 bg-surface-container-lowest text-on-surface border-r border-outline-variant p-0 backdrop:bg-surface/80">
+      <header class="h-16 px-4 border-b border-outline-variant flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded bg-primary-container text-on-primary-container flex items-center justify-center">
+            <span class="material-symbols-outlined text-[18px]">traffic</span>
+          </div>
+          <h2 id="mobile-nav-title" class="font-headline text-headline-sm text-on-surface">ITSOS</h2>
+        </div>
+        <button type="button" id="close-drawer-btn" aria-label="Close navigation" class="inline-flex items-center justify-center w-8 h-8 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high">
+          <span class="material-symbols-outlined text-[20px]">close</span>
+        </button>
+      </header>
+      <nav class="p-3 flex flex-col gap-1">
+        <a href="../dashboard/Dashboard.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:bg-surface-container-high font-label text-label-lg"><span class="material-symbols-outlined text-[20px]">dashboard</span><span>Dashboard</span></a>
+        <a href="../intersections/Intersections.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:bg-surface-container-high font-label text-label-lg"><span class="material-symbols-outlined text-[20px]">hub</span><span>Intersections</span></a>
+        <a href="../simulations/Simulations.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:bg-surface-container-high font-label text-label-lg"><span class="material-symbols-outlined text-[20px]">directions_car</span><span>Simulations</span></a>
+        <a href="../video-analysis/VideoAnalysis.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:bg-surface-container-high font-label text-label-lg"><span class="material-symbols-outlined text-[20px]">videocam</span><span>Video Analysis</span></a>
+        <a href="../ga-optimization/GAOptimization.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:bg-surface-container-high font-label text-label-lg"><span class="material-symbols-outlined text-[20px]">genetics</span><span>GA Optimization</span></a>
+        <a href="../rl-training/RLTraining.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:bg-surface-container-high font-label text-label-lg"><span class="material-symbols-outlined text-[20px]">neurology</span><span>RL Training</span></a>
+        <a href="#experiments" class="flex items-center gap-3 px-3 py-2.5 rounded bg-primary-container text-on-primary-container font-label text-label-lg"><span class="material-symbols-outlined text-[20px]">science</span><span>Experiments</span></a>
+        <a href="#comparison" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:bg-surface-container-high font-label text-label-lg"><span class="material-symbols-outlined text-[20px]">compare_arrows</span><span>Comparison</span></a>
+        <a href="../reports/Reports.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:bg-surface-container-high font-label text-label-lg"><span class="material-symbols-outlined text-[20px]">assessment</span><span>Reports</span></a>
+        <a href="../settings/Settings.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:bg-surface-container-high font-label text-label-lg"><span class="material-symbols-outlined text-[20px]">settings</span><span>Settings</span></a>
+        <div class="my-2 border-t border-outline-variant"></div>
+        <a href="../login/Login.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:text-error font-label text-label-lg"><span class="material-symbols-outlined text-[20px]">logout</span><span>Logout</span></a>
+      </nav>
+    </dialog>
+
+    <!-- Main Workspace Column -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <!-- Top Navigation Bar -->
+      <header class="sticky top-0 z-20 h-16 px-4 lg:px-6 bg-surface-container-low border-b border-outline-variant flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3 min-w-0">
+          <button type="button" id="open-drawer-btn" aria-label="Open navigation menu" class="lg:hidden inline-flex items-center justify-center w-9 h-9 rounded bg-surface-container text-on-surface-variant border border-outline-variant hover:text-on-surface hover:bg-surface-container-high">
+            <span class="material-symbols-outlined text-[20px]">menu</span>
+          </button>
+          <div class="flex flex-col min-w-0">
+            <nav aria-label="Breadcrumb" class="flex items-center gap-1.5 text-on-surface-variant">
+              <span class="font-label text-label-sm">ITSOS</span>
+              <span class="font-label text-label-sm text-outline" aria-hidden="true">/</span>
+              <span class="font-label text-label-sm text-primary">Experiments</span>
+            </nav>
+            <span class="font-headline text-headline-sm text-on-surface truncate">Experiments</span>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <div class="hidden md:block relative w-64">
+            <span aria-hidden="true" class="material-symbols-outlined text-[18px] text-on-surface-variant absolute left-3 top-1/2 -translate-y-1/2">search</span>
+            <input type="search" placeholder="Search experiments…" aria-label="Search experiments" class="w-full pl-9 pr-3 py-1.5 rounded bg-surface-container border border-outline-variant text-body-sm text-on-surface placeholder:text-outline focus:border-primary focus:ring-1 focus:ring-primary">
+          </div>
+          <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="System notifications" class="relative inline-flex items-center justify-center w-9 h-9 rounded bg-surface-container text-on-surface-variant border border-outline-variant hover:text-on-surface hover:bg-surface-container-high">
+            <span class="material-symbols-outlined text-[20px]">notifications</span>
+            <span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-warning" aria-hidden="true"></span>
+          </button>
+          <button type="button" class="flex items-center gap-2.5 pl-2 pr-3 py-1.5 rounded bg-surface-container border border-outline-variant hover:bg-surface-container-high">
+            <span class="w-7 h-7 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center font-label text-label-sm">ER</span>
+            <div class="hidden sm:flex flex-col items-start text-left">
+              <span class="font-label text-label-md text-on-surface leading-none">Dr. E. Rostova</span>
+              <span class="font-body text-body-sm text-on-surface-variant leading-none mt-0.5">Traffic Lead</span>
+            </div>
+            <span class="material-symbols-outlined text-[16px] text-on-surface-variant hidden sm:inline-block" aria-hidden="true">expand_more</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Main Content -->
+      <main class="flex-1 p-4 lg:p-6 flex flex-col gap-6 max-w-[1440px] w-full mx-auto">
+        <!-- Page Header -->
+        <section class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="flex flex-col gap-1">
+            <div class="flex flex-wrap items-center gap-2.5">
+              <h1 class="font-headline text-headline-lg text-on-surface" data-design-text-token="headline-lg">Experiments</h1>
+              <span class="px-2 py-0.5 rounded-sm bg-warning-container text-on-warning-container font-label text-label-sm">Illustrative registry</span>
+            </div>
+            <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">
+              Create, monitor and evaluate traffic optimization experiments with reproducible seeds and parameters.
+            </p>
+          </div>
+          <button id="create-exp-btn" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded bg-primary-container text-on-primary-container hover:bg-primary hover:text-on-primary font-label text-label-lg transition-colors duration-state-change shrink-0">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
+            <span>Create Experiment</span>
+          </button>
+        </section>
+
+        <!-- SECTION 1: SUMMARY CARDS -->
+        <section aria-label="Experiment Summary Metrics" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 items-stretch">
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full bg-surface-container border border-outline-variant rounded-md p-5 flex flex-col justify-between gap-3">
+            <header class="flex items-start justify-between gap-2">
+              <h2 class="font-label text-label-md text-on-surface-variant">Total Experiments</h2>
+              <span class="inline-flex items-center justify-center w-8 h-8 rounded bg-surface-container-high text-primary border border-outline-variant">
+                <span class="material-symbols-outlined text-[18px]">science</span>
+              </span>
+            </header>
+            <div class="flex items-baseline justify-between gap-2">
+              <span class="font-headline text-headline-lg text-on-surface tabular-nums">4</span>
+              <span class="font-body text-body-sm text-outline">Sample runs</span>
+            </div>
+          </article>
+
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full bg-surface-container border border-outline-variant rounded-md p-5 flex flex-col justify-between gap-3">
+            <header class="flex items-start justify-between gap-2">
+              <h2 class="font-label text-label-md text-on-surface-variant">Running Experiments</h2>
+              <span class="inline-flex items-center justify-center w-8 h-8 rounded bg-surface-container-high text-primary border border-outline-variant">
+                <span class="material-symbols-outlined text-[18px]">play_circle</span>
+              </span>
+            </header>
+            <div class="flex items-baseline justify-between gap-2">
+              <span class="font-headline text-headline-lg text-on-surface tabular-nums">1</span>
+              <span class="px-2 py-0.5 rounded-sm bg-surface-container-highest text-primary font-label text-label-sm">In progress</span>
+            </div>
+          </article>
+
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full bg-surface-container border border-outline-variant rounded-md p-5 flex flex-col justify-between gap-3">
+            <header class="flex items-start justify-between gap-2">
+              <h2 class="font-label text-label-md text-on-surface-variant">Completed Experiments</h2>
+              <span class="inline-flex items-center justify-center w-8 h-8 rounded bg-surface-container-high text-success border border-outline-variant">
+                <span class="material-symbols-outlined text-[18px]">check_circle</span>
+              </span>
+            </header>
+            <div class="flex items-baseline justify-between gap-2">
+              <span class="font-headline text-headline-lg text-on-surface tabular-nums">2</span>
+              <span class="px-2 py-0.5 rounded-sm bg-success-container text-on-success-container font-label text-label-sm">Comparable</span>
+            </div>
+          </article>
+
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full bg-surface-container border border-outline-variant rounded-md p-5 flex flex-col justify-between gap-3">
+            <header class="flex items-start justify-between gap-2">
+              <h2 class="font-label text-label-md text-on-surface-variant">Failed Experiments</h2>
+              <span class="inline-flex items-center justify-center w-8 h-8 rounded bg-surface-container-high text-error border border-outline-variant">
+                <span class="material-symbols-outlined text-[18px]">error</span>
+              </span>
+            </header>
+            <div class="flex items-baseline justify-between gap-2">
+              <span class="font-headline text-headline-lg text-on-surface tabular-nums">1</span>
+              <span class="px-2 py-0.5 rounded-sm bg-error-container text-on-error-container font-label text-label-sm">Check logs</span>
+            </div>
+          </article>
+        </section>
+
+        <!-- SECTION 2 & 3: FILTERING + EXPERIMENT TABLE -->
+        <section aria-label="Experiment Registry" class="bg-surface-container border border-outline-variant rounded-md overflow-hidden">
+          <!-- SECTION 3: FILTERING -->
+          <div class="p-4 border-b border-outline-variant bg-surface-container-low flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-2.5">
+              <div class="relative w-full sm:w-56">
+                <span aria-hidden="true" class="material-symbols-outlined text-[18px] text-on-surface-variant absolute left-3 top-1/2 -translate-y-1/2">search</span>
+                <input id="exp-search" type="search" placeholder="Search ID or name…" aria-label="Search experiments" class="w-full pl-9 pr-3 py-2 rounded bg-surface-container border border-outline-variant text-body-sm text-on-surface placeholder:text-outline focus:border-primary">
+              </div>
+
+              <select id="exp-ctrl-filter" aria-label="Filter by controller type" class="px-3 py-2 rounded bg-surface-container border border-outline-variant text-body-sm text-on-surface focus:border-primary">
+                <option value="all">All controllers</option>
+                <option value="Fixed-Time">Fixed-Time</option>
+                <option value="Genetic Algorithm">Genetic Algorithm</option>
+                <option value="Reinforcement Learning">Reinforcement Learning</option>
+              </select>
+
+              <select id="exp-scen-filter" aria-label="Filter by traffic scenario" class="px-3 py-2 rounded bg-surface-container border border-outline-variant text-body-sm text-on-surface focus:border-primary">
+                <option value="all">All scenarios</option>
+                <option value="Balanced 4-Way">Balanced 4-Way</option>
+                <option value="Morning Peak">Morning Peak</option>
+                <option value="Incident Closure">Incident Closure</option>
+              </select>
+
+              <select id="exp-status-filter" aria-label="Filter by status" class="px-3 py-2 rounded bg-surface-container border border-outline-variant text-body-sm text-on-surface focus:border-primary">
+                <option value="all">All statuses</option>
+                <option value="Running">Running</option>
+                <option value="Completed">Completed</option>
+                <option value="Failed">Failed</option>
+              </select>
+
+              <select aria-label="Filter by date range" class="px-3 py-2 rounded bg-surface-container border border-outline-variant text-body-sm text-on-surface focus:border-primary">
+                <option selected>Last 30 days</option>
+                <option>Last 7 days</option>
+                <option>Last 24 hours</option>
+              </select>
+            </div>
+
+            <span id="exp-count" class="font-body text-body-sm text-on-surface-variant tabular-nums">Showing 4 of 4 experiments</span>
+          </div>
+
+          <!-- SECTION 2: EXPERIMENT TABLE -->
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead class="bg-surface-container-low border-b border-outline-variant">
+                <tr>
+                  <th scope="col" class="px-4 py-3 font-label text-label-md text-on-surface-variant">Experiment ID</th>
+                  <th scope="col" class="px-4 py-3 font-label text-label-md text-on-surface-variant">Experiment Name</th>
+                  <th scope="col" class="px-4 py-3 font-label text-label-md text-on-surface-variant">Controller Type</th>
+                  <th scope="col" class="px-4 py-3 font-label text-label-md text-on-surface-variant">Traffic Scenario</th>
+                  <th scope="col" class="px-4 py-3 font-label text-label-md text-on-surface-variant">Intersection</th>
+                  <th scope="col" class="px-4 py-3 font-label text-label-md text-on-surface-variant">Status</th>
+                  <th scope="col" class="px-4 py-3 font-label text-label-md text-on-surface-variant">Created Date</th>
+                  <th scope="col" class="px-4 py-3 font-label text-label-md text-on-surface-variant text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-outline-variant">
+                <tr class="exp-row hover:bg-surface-container-high" data-ctrl="Reinforcement Learning" data-scen="Balanced 4-Way" data-status="Completed">
+                  <td class="px-4 py-3.5 font-mono text-mono-sm text-primary tabular-nums">EXP-208</td>
+                  <td class="px-4 py-3.5 font-body text-body-md text-on-surface">PPO Adaptive 4-Way Benchmark</td>
+                  <td class="px-4 py-3.5 font-body text-body-sm text-on-surface-variant">Reinforcement Learning</td>
+                  <td class="px-4 py-3.5 font-body text-body-sm text-on-surface-variant">Balanced 4-Way</td>
+                  <td class="px-4 py-3.5 font-mono text-mono-sm text-on-surface">INT-001</td>
+                  <td class="px-4 py-3.5"><span class="px-2 py-0.5 rounded-sm bg-success-container text-on-success-container font-label text-label-sm">Completed</span></td>
+                  <td class="px-4 py-3.5 font-mono text-mono-sm text-on-surface-variant tabular-nums">2026-11-25</td>
+                  <td class="px-4 py-3.5 text-right">
+                    <a href="ExperimentDetails.html" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded bg-surface-container-high text-on-surface border border-outline-variant hover:border-primary font-label text-label-sm">
+                      <span class="material-symbols-outlined text-[15px]">visibility</span><span>View Details</span>
+                    </a>
+                  </td>
+                </tr>
+                <tr class="exp-row hover:bg-surface-container-high" data-ctrl="Genetic Algorithm" data-scen="Morning Peak" data-status="Running">
+                  <td class="px-4 py-3.5 font-mono text-mono-sm text-primary tabular-nums">EXP-207</td>
+                  <td class="px-4 py-3.5 font-body text-body-md text-on-surface">GA NSGA-II Peak Timing Search</td>
+                  <td class="px-4 py-3.5 font-body text-body-sm text-on-surface-variant">Genetic Algorithm</td>
+                  <td class="px-4 py-3.5 font-body text-body-sm text-on-surface-variant">Morning Peak</td>
+                  <td class="px-4 py-3.5 font-mono text-mono-sm text-on-surface">INT-001</td>
+                  <td class="px-4 py-3.5"><span class="px-2 py-0.5 rounded-sm bg-surface-container-highest text-primary font-label text-label-sm">Running</span></td>
+                  <td class="px-4 py-3.5 font-mono text-mono-sm text-on-surface-variant tabular-nums">2026-11-25</td>
+                  <td class="px-4 py-3.5 text-right">
+                    <a href="ExperimentDetails.html" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded bg-surface-container-high text-on-surface border border-outline-variant hover:border-primary font-label text-label-sm">
+                      <span class="material-symbols-outlined text-[15px]">visibility</span><span>View Details</span>
+                    </a>
+                  </td>
+                </tr>
+                <tr class="exp-row hover:bg-surface-container-high" data-ctrl="Fixed-Time" data-scen="Balanced 4-Way" data-status="Completed">
+                  <td class="px-4 py-3.5 font-mono text-mono-sm text-primary tabular-nums">EXP-206</td>
+                  <td class="px-4 py-3.5 font-body text-body-md text-on-surface">Webster Fixed-Time Baseline</td>
+                  <td class="px-4 py-3.5 font-body text-body-sm text-on-surface-variant">Fixed-Time</td>
+                  <td class="px-4 py-3.5 font-body text-body-sm text-on-surface-variant">Balanced 4-Way</td>
+                  <td class="px-4 py-3.5 font-mono text-mono-sm text-on-surface">INT-001</td>
+                  <td class="px-4 py-3.5"><span class="px-2 py-0.5 rounded-sm bg-success-container text-on-success-container font-label text-label-sm">Completed</span></td>
+                  <td class="px-4 py-3.5 font-mono text-mono-sm text-on-surface-variant tabular-nums">2026-11-24</td>
+                  <td class="px-4 py-3.5 text-right">
+                    <a href="ExperimentDetails.html" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded bg-surface-container-high text-on-surface border border-outline-variant hover:border-primary font-label text-label-sm">
+                      <span class="material-symbols-outlined text-[15px]">visibility</span><span>View Details</span>
+                    </a>
+                  </td>
+                </tr>
+                <tr class="exp-row hover:bg-surface-container-high" data-ctrl="Reinforcement Learning" data-scen="Incident Closure" data-status="Failed">
+                  <td class="px-4 py-3.5 font-mono text-mono-sm text-primary tabular-nums">EXP-205</td>
+                  <td class="px-4 py-3.5 font-body text-body-md text-on-surface">DQN Lane-Closure Stress Test</td>
+                  <td class="px-4 py-3.5 font-body text-body-sm text-on-surface-variant">Reinforcement Learning</td>
+                  <td class="px-4 py-3.5 font-body text-body-sm text-on-surface-variant">Incident Closure</td>
+                  <td class="px-4 py-3.5 font-mono text-mono-sm text-on-surface">INT-001</td>
+                  <td class="px-4 py-3.5"><span class="px-2 py-0.5 rounded-sm bg-error-container text-on-error-container font-label text-label-sm">Failed</span></td>
+                  <td class="px-4 py-3.5 font-mono text-mono-sm text-on-surface-variant tabular-nums">2026-11-23</td>
+                  <td class="px-4 py-3.5 text-right">
+                    <a href="ExperimentDetails.html" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded bg-surface-container-high text-on-surface border border-outline-variant hover:border-primary font-label text-label-sm">
+                      <span class="material-symbols-outlined text-[15px]">visibility</span><span>View Details</span>
+                    </a>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- SECTION 4: CREATE EXPERIMENT MODAL -->
+  <dialog id="create-exp-modal" data-component-id="modal-standard" data-component-type="modal" data-component-variant="standard" aria-labelledby="create-exp-title" class="m-auto w-full max-w-xl rounded-lg bg-surface-container-high text-on-surface border border-outline-variant p-0 overflow-hidden backdrop:bg-surface/80">
+    <header class="px-6 py-4 border-b border-outline-variant flex items-start justify-between gap-4">
+      <div class="flex flex-col gap-0.5">
+        <h2 id="create-exp-title" class="font-headline text-headline-sm text-on-surface">Create Experiment</h2>
+        <p class="font-body text-body-sm text-on-surface-variant">Configure a reproducible traffic optimization experiment.</p>
+      </div>
+      <button type="button" id="close-exp-modal" aria-label="Close dialog" class="inline-flex items-center justify-center w-8 h-8 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container-highest">
+        <span class="material-symbols-outlined text-[18px]">close</span>
+      </button>
+    </header>
+
+    <form id="create-exp-form" class="px-6 py-5 flex flex-col gap-4">
+      <label class="flex flex-col gap-1">
+        <span class="font-label text-label-md text-on-surface">Experiment Name <span class="text-error">*</span></span>
+        <input type="text" required placeholder="e.g., PPO vs Fixed-Time 4-Way Seed 42" class="w-full px-3 py-2 rounded bg-surface-container-low border border-outline-variant text-body-md text-on-surface placeholder:text-outline focus:border-primary">
+      </label>
+
+      <label class="flex flex-col gap-1">
+        <span class="font-label text-label-md text-on-surface">Description</span>
+        <textarea rows="2" placeholder="Objective and demand profile notes…" class="w-full px-3 py-2 rounded bg-surface-container-low border border-outline-variant text-body-md text-on-surface placeholder:text-outline focus:border-primary"></textarea>
+      </label>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <label class="flex flex-col gap-1">
+          <span class="font-label text-label-md text-on-surface">Intersection</span>
+          <select class="w-full px-3 py-2 rounded bg-surface-container-low border border-outline-variant text-body-sm text-on-surface">
+            <option selected>INT-001 · Four-Way SUMO Network</option>
+          </select>
+        </label>
+        <label class="flex flex-col gap-1">
+          <span class="font-label text-label-md text-on-surface">Traffic Scenario</span>
+          <select class="w-full px-3 py-2 rounded bg-surface-container-low border border-outline-variant text-body-sm text-on-surface">
+            <option selected>Balanced 4-Way Demand</option>
+            <option>Morning Peak Corridor</option>
+            <option>Incident Closure</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <label class="flex flex-col gap-1">
+          <span class="font-label text-label-md text-on-surface">Controller Type</span>
+          <select class="w-full px-3 py-2 rounded bg-surface-container-low border border-outline-variant text-body-sm text-on-surface">
+            <option>Fixed-Time</option>
+            <option>Genetic Algorithm</option>
+            <option selected>Reinforcement Learning</option>
+          </select>
+        </label>
+        <label class="flex flex-col gap-1">
+          <span class="font-label text-label-md text-on-surface">Simulation Configuration (Seed &amp; Duration)</span>
+          <input type="text" value="base_4way.sumocfg · seed=42 · 3600s" class="w-full px-3 py-2 rounded bg-surface-container-low border border-outline-variant font-mono text-mono-sm text-on-surface">
+        </label>
+      </div>
+
+      <label class="flex flex-col gap-1">
+        <span class="font-label text-label-md text-on-surface">Controller Parameters (JSON)</span>
+        <textarea rows="2" class="w-full px-3 py-2 rounded bg-surface-container-low border border-outline-variant font-mono text-mono-sm text-on-surface">{&#34;agent&#34;: &#34;PPO&#34;, &#34;lr&#34;: 0.0003, &#34;gamma&#34;: 0.99, &#34;episodes&#34;: 200}</textarea>
+      </label>
+
+      <footer class="pt-4 border-t border-outline-variant flex items-center justify-end gap-3">
+        <button type="button" id="cancel-exp-modal" class="px-3 py-2 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container-highest font-label text-label-lg">Cancel</button>
+        <button type="submit" class="px-4 py-2 rounded bg-primary-container text-on-primary-container hover:bg-primary hover:text-on-primary font-label text-label-lg">Create Experiment</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <script>
+    (function () {
+      var drawer = document.getElementById('mobile-nav-drawer');
+      var openBtn = document.getElementById('open-drawer-btn');
+      var closeBtn = document.getElementById('close-drawer-btn');
+      if (drawer && openBtn && closeBtn) {
+        openBtn.addEventListener('click', function () { drawer.showModal(); });
+        closeBtn.addEventListener('click', function () { drawer.close(); });
+        drawer.addEventListener('click', function (e) { if (e.target === drawer) drawer.close(); });
+      }
+
+      var modal = document.getElementById('create-exp-modal');
+      document.getElementById('create-exp-btn').addEventListener('click', function () { modal.showModal(); });
+      document.getElementById('close-exp-modal').addEventListener('click', function () { modal.close(); });
+      document.getElementById('cancel-exp-modal').addEventListener('click', function () { modal.close(); });
+      document.getElementById('create-exp-form').addEventListener('submit', function (e) { e.preventDefault(); modal.close(); });
+
+      var qIn = document.getElementById('exp-search');
+      var cSel = document.getElementById('exp-ctrl-filter');
+      var scSel = document.getElementById('exp-scen-filter');
+      var stSel = document.getElementById('exp-status-filter');
+      var rows = document.querySelectorAll('.exp-row');
+      var cnt = document.getElementById('exp-count');
+
+      function applyFilters() {
+        var q = (qIn.value || '').toLowerCase();
+        var c = cSel.value;
+        var sc = scSel.value;
+        var st = stSel.value;
+        var vis = 0;
+        rows.forEach(function (r) {
+          var ok = r.textContent.toLowerCase().indexOf(q) !== -1 &&
+                   (c === 'all' || r.dataset.ctrl === c) &&
+                   (sc === 'all' || r.dataset.scen === sc) &&
+                   (st === 'all' || r.dataset.status === st);
+          r.classList.toggle('hidden', !ok);
+          if (ok) vis++;
+        });
+        cnt.textContent = 'Showing ' + vis + ' of ' + rows.length + ' experiments';
+      }
+      [qIn, cSel, scSel, stSel].forEach(function (el) { if (el) el.addEventListener('input', applyFilters); });
+    })();
+  </script>
+
+
+</body></html>

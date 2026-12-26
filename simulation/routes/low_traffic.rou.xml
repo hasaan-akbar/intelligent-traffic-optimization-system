@@ -1,0 +1,941 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!-- generated on 2026-11-15 22:05:02.096915 by Eclipse SUMO randomTrips.py v1_28_0+0000-daf91b55789
+<configuration>
+    <net-file value=".\simulation\networks\four_way_intersection\intersection.net.xml"/>
+    <route-file value=".\simulation\routes\low_traffic.rou.xml"/>
+    <vehicle-class value="passenger"/>
+    <fringe-factor value="max"/>
+    <period value="12.0"/>
+</configuration>
+-->
+
+<!-- generated on 2026-11-15T22:05:02.015307+05:00 by Eclipse SUMO duarouter 1.28.0
+<duarouterConfiguration xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://sumo.dlr.de/xsd/duarouterConfiguration.xsd">
+
+    <input>
+        <net-file value=".\simulation\networks\four_way_intersection\intersection.net.xml"/>
+        <route-files value="trips.trips.xml"/>
+    </input>
+
+    <output>
+        <output-file value=".\simulation\routes\low_traffic.rou.xml"/>
+        <alternatives-output value="NUL"/>
+    </output>
+
+    <processing>
+        <routing-threads value="4"/>
+    </processing>
+
+    <report>
+        <no-warnings value="true"/>
+        <ignore-errors value="true"/>
+        <no-step-log value="true"/>
+    </report>
+
+</duarouterConfiguration>
+-->
+
+<routes xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://sumo.dlr.de/xsd/routes_file.xsd">
+    <vType id="passenger" vClass="passenger"/>
+    <vehicle id="0" type="passenger" depart="0.00">
+        <route edges="S_C C_E"/>
+    </vehicle>
+    <vehicle id="1" type="passenger" depart="12.00">
+        <route edges="N_C C_E"/>
+    </vehicle>
+    <vehicle id="2" type="passenger" depart="24.00">
+        <route edges="S_C C_S"/>
+    </vehicle>
+    <vehicle id="3" type="passenger" depart="36.00">
+        <route edges="W_C C_E"/>
+    </vehicle>
+    <vehicle id="4" type="passenger" depart="48.00">
+        <route edges="N_C C_E"/>
+    </vehicle>
+    <vehicle id="5" type="passenger" depart="60.00">
+        <route edges="E_C C_S"/>
+    </vehicle>
+    <vehicle id="6" type="passenger" depart="72.00">
+        <route edges="E_C C_E"/>
+    </vehicle>
+    <vehicle id="7" type="passenger" depart="84.00">
+        <route edges="S_C C_S"/>
+    </vehicle>
+    <vehicle id="8" type="passenger" depart="96.00">
+        <route edges="E_C C_S"/>
+    </vehicle>
+    <vehicle id="9" type="passenger" depart="108.00">
+        <route edges="W_C C_E"/>
+    </vehicle>
+    <vehicle id="10" type="passenger" depart="120.00">
+        <route edges="W_C C_S"/>
+    </vehicle>
+    <vehicle id="11" type="passenger" depart="132.00">
+        <route edges="N_C C_E"/>
+    </vehicle>
+    <vehicle id="12" type="passenger" depart="144.00">
+        <route edges="W_C C_N"/>
+    </vehicle>
+    <vehicle id="13" type="passenger" depart="156.00">
+        <route edges="E_C C_E"/>
+    </vehicle>
+    <vehicle id="14" type="passenger" depart="168.00">
+        <route edges="W_C C_S"/>
+    </vehicle>
+    <vehicle id="15" type="passenger" depart="180.00">
+        <route edges="W_C C_S"/>
+    </vehicle>
+    <vehicle id="16" type="passenger" depart="192.00">
+        <route edges="S_C C_W"/>
+    </vehicle>
+    <vehicle id="17" type="passenger" depart="204.00">
+        <route edges="N_C C_S"/>
+    </vehicle>
+    <vehicle id="18" type="passenger" depart="216.00">
+        <route edges="W_C C_S"/>
+    </vehicle>
+    <vehicle id="19" type="passenger" depart="228.00">
+        <route edges="W_C C_S"/>
+    </vehicle>
+    <vehicle id="20" type="passenger" depart="240.00">
+        <route edges="S_C C_E"/>
+    </vehicle>
+    <vehicle id="21" type="passenger" depart="252.00">
+        <route edges="E_C C_N"/>
+    </vehicle>
+    <vehicle id="22" type="passenger" depart="264.00">
+        <route edges="E_C C_E"/>
+    </vehicle>
+    <vehicle id="23" type="passenger" depart="276.00">
+        <route edges="E_C C_N"/>
+    </vehicle>
+    <vehicle id="24" type="passenger" depart="288.00">
+        <route edges="S_C C_N"/>
+    </vehicle>
+    <vehicle id="25" type="passenger" depart="300.00">
+        <route edges="N_C C_E"/>
+    </vehicle>
+    <vehicle id="26" type="passenger" depart="312.00">
+        <route edges="N_C C_W"/>
+    </vehicle>
+    <vehicle id="27" type="passenger" depart="324.00">
+        <route edges="S_C C_S"/>
+    </vehicle>
+    <vehicle id="28" type="passenger" depart="336.00">
+        <route edges="E_C C_S"/>
+    </vehicle>
+    <vehicle id="29" type="passenger" depart="348.00">
+        <route edges="E_C C_N"/>
+    </vehicle>
+    <vehicle id="30" type="passenger" depart="360.00">
+        <route edges="W_C C_S"/>
+    </vehicle>
+    <vehicle id="31" type="passenger" depart="372.00">
+        <route edges="S_C C_S"/>
+    </vehicle>
+    <vehicle id="32" type="passenger" depart="384.00">
+        <route edges="W_C C_W"/>
+    </vehicle>
+    <vehicle id="33" type="passenger" depart="396.00">
+        <route edges="E_C C_E"/>
+    </vehicle>
+    <vehicle id="34" type="passenger" depart="408.00">
+        <route edges="N_C C_N"/>
+    </vehicle>
+    <vehicle id="35" type="passenger" depart="420.00">
+        <route edges="E_C C_W"/>
+    </vehicle>
+    <vehicle id="36" type="passenger" depart="432.00">
+        <route edges="W_C C_N"/>
+    </vehicle>
+    <vehicle id="37" type="passenger" depart="444.00">
+        <route edges="S_C C_N"/>
+    </vehicle>
+    <vehicle id="38" type="passenger" depart="456.00">
+        <route edges="W_C C_N"/>
+    </vehicle>
+    <vehicle id="39" type="passenger" depart="468.00">
+        <route edges="N_C C_E"/>
+    </vehicle>
+    <vehicle id="40" type="passenger" depart="480.00">
+        <route edges="S_C C_N"/>
+    </vehicle>
+    <vehicle id="41" type="passenger" depart="492.00">
+        <route edges="S_C C_W"/>
+    </vehicle>
+    <vehicle id="42" type="passenger" depart="504.00">
+        <route edges="N_C C_E"/>
+    </vehicle>
+    <vehicle id="43" type="passenger" depart="516.00">
+        <route edges="W_C C_S"/>
+    </vehicle>
+    <vehicle id="44" type="passenger" depart="528.00">
+        <route edges="E_C C_E"/>
+    </vehicle>
+    <vehicle id="45" type="passenger" depart="540.00">
+        <route edges="E_C C_S"/>
+    </vehicle>
+    <vehicle id="46" type="passenger" depart="552.00">
+        <route edges="W_C C_N"/>
+    </vehicle>
+    <vehicle id="47" type="passenger" depart="564.00">
+        <route edges="E_C C_N"/>
+    </vehicle>
+    <vehicle id="48" type="passenger" depart="576.00">
+        <route edges="W_C C_S"/>
+    </vehicle>
+    <vehicle id="49" type="passenger" depart="588.00">
+        <route edges="W_C C_W"/>
+    </vehicle>
+    <vehicle id="50" type="passenger" depart="600.00">
+        <route edges="E_C C_S"/>
+    </vehicle>
+    <vehicle id="51" type="passenger" depart="612.00">
+        <route edges="S_C C_S"/>
+    </vehicle>
+    <vehicle id="52" type="passenger" depart="624.00">
+        <route edges="N_C C_S"/>
+    </vehicle>
+    <vehicle id="53" type="passenger" depart="636.00">
+        <route edges="E_C C_N"/>
+    </vehicle>
+    <vehicle id="54" type="passenger" depart="648.00">
+        <route edges="N_C C_W"/>
+    </vehicle>
+    <vehicle id="55" type="passenger" depart="660.00">
+        <route edges="W_C C_N"/>
+    </vehicle>
+    <vehicle id="56" type="passenger" depart="672.00">
+        <route edges="S_C C_E"/>
+    </vehicle>
+    <vehicle id="57" type="passenger" depart="684.00">
+        <route edges="W_C C_W"/>
+    </vehicle>
+    <vehicle id="58" type="passenger" depart="696.00">
+        <route edges="N_C C_S"/>
+    </vehicle>
+    <vehicle id="59" type="passenger" depart="708.00">
+        <route edges="S_C C_E"/>
+    </vehicle>
+    <vehicle id="60" type="passenger" depart="720.00">
+        <route edges="W_C C_S"/>
+    </vehicle>
+    <vehicle id="61" type="passenger" depart="732.00">
+        <route edges="W_C C_S"/>
+    </vehicle>
+    <vehicle id="62" type="passenger" depart="744.00">
+        <route edges="E_C C_N"/>
+    </vehicle>
+    <vehicle id="63" type="passenger" depart="756.00">
+        <route edges="E_C C_W"/>
+    </vehicle>
+    <vehicle id="64" type="passenger" depart="768.00">
+        <route edges="W_C C_W"/>
+    </vehicle>
+    <vehicle id="65" type="passenger" depart="780.00">
+        <route edges="N_C C_E"/>
+    </vehicle>
+    <vehicle id="66" type="passenger" depart="792.00">
+        <route edges="W_C C_W"/>
+    </vehicle>
+    <vehicle id="67" type="passenger" depart="804.00">
+        <route edges="E_C C_N"/>
+    </vehicle>
+    <vehicle id="68" type="passenger" depart="816.00">
+        <route edges="E_C C_W"/>
+    </vehicle>
+    <vehicle id="69" type="passenger" depart="828.00">
+        <route edges="W_C C_E"/>
+    </vehicle>
+    <vehicle id="70" type="passenger" depart="840.00">
+        <route edges="N_C C_S"/>
+    </vehicle>
+    <vehicle id="71" type="passenger" depart="852.00">
+        <route edges="N_C C_W"/>
+    </vehicle>
+    <vehicle id="72" type="passenger" depart="864.00">
+        <route edges="N_C C_E"/>
+    </vehicle>
+    <vehicle id="73" type="passenger" depart="876.00">
+        <route edges="S_C C_S"/>
+    </vehicle>
+    <vehicle id="74" type="passenger" depart="888.00">
+        <route edges="E_C C_N"/>
+    </vehicle>
+    <vehicle id="75" type="passenger" depart="900.00">
+        <route edges="W_C C_S"/>
+    </vehicle>
+    <vehicle id="76" type="passenger" depart="912.00">
+        <route edges="N_C C_S"/>
+    </vehicle>
+    <vehicle id="77" type="passenger" depart="924.00">
+        <route edges="E_C C_E"/>
+    </vehicle>
+    <vehicle id="78" type="passenger" depart="936.00">
+        <route edges="N_C C_S"/>
+    </vehicle>
+    <vehicle id="79" type="passenger" depart="948.00">
+        <route edges="E_C C_E"/>
+    </vehicle>
+    <vehicle id="80" type="passenger" depart="960.00">
+        <route edges="E_C C_S"/>
+    </vehicle>
+    <vehicle id="81" type="passenger" depart="972.00">
+        <route edges="E_C C_W"/>
+    </vehicle>
+    <vehicle id="82" type="passenger" depart="984.00">
+        <route edges="W_C C_E"/>
+    </vehicle>
+    <vehicle id="83" type="passenger" depart="996.00">
+        <route edges="E_C C_S"/>
+    </vehicle>
+    <vehicle id="84" type="passenger" depart="1008.00">
+        <route edges="E_C C_E"/>
+    </vehicle>
+    <vehicle id="85" type="passenger" depart="1020.00">
+        <route edges="W_C C_S"/>
+    </vehicle>
+    <vehicle id="86" type="passenger" depart="1032.00">
+        <route edges="N_C C_W"/>
+    </vehicle>
+    <vehicle id="87" type="passenger" depart="1044.00">
+        <route edges="W_C C_E"/>
+    </vehicle>
+    <vehicle id="88" type="passenger" depart="1056.00">
+        <route edges="E_C C_N"/>
+    </vehicle>
+    <vehicle id="89" type="passenger" depart="1068.00">
+        <route edges="N_C C_N"/>
+    </vehicle>
+    <vehicle id="90" type="passenger" depart="1080.00">
+        <route edges="S_C C_S"/>
+    </vehicle>
+    <vehicle id="91" type="passenger" depart="1092.00">
+        <route edges="W_C C_E"/>
+    </vehicle>
+    <vehicle id="92" type="passenger" depart="1104.00">
+        <route edges="N_C C_N"/>
+    </vehicle>
+    <vehicle id="93" type="passenger" depart="1116.00">
+        <route edges="W_C C_E"/>
+    </vehicle>
+    <vehicle id="94" type="passenger" depart="1128.00">
+        <route edges="E_C C_N"/>
+    </vehicle>
+    <vehicle id="95" type="passenger" depart="1140.00">
+        <route edges="N_C C_N"/>
+    </vehicle>
+    <vehicle id="96" type="passenger" depart="1152.00">
+        <route edges="E_C C_W"/>
+    </vehicle>
+    <vehicle id="97" type="passenger" depart="1164.00">
+        <route edges="N_C C_W"/>
+    </vehicle>
+    <vehicle id="98" type="passenger" depart="1176.00">
+        <route edges="S_C C_E"/>
+    </vehicle>
+    <vehicle id="99" type="passenger" depart="1188.00">
+        <route edges="W_C C_W"/>
+    </vehicle>
+    <vehicle id="100" type="passenger" depart="1200.00">
+        <route edges="W_C C_W"/>
+    </vehicle>
+    <vehicle id="101" type="passenger" depart="1212.00">
+        <route edges="W_C C_E"/>
+    </vehicle>
+    <vehicle id="102" type="passenger" depart="1224.00">
+        <route edges="N_C C_E"/>
+    </vehicle>
+    <vehicle id="103" type="passenger" depart="1236.00">
+        <route edges="N_C C_E"/>
+    </vehicle>
+    <vehicle id="104" type="passenger" depart="1248.00">
+        <route edges="N_C C_W"/>
+    </vehicle>
+    <vehicle id="105" type="passenger" depart="1260.00">
+        <route edges="N_C C_W"/>
+    </vehicle>
+    <vehicle id="106" type="passenger" depart="1272.00">
+        <route edges="N_C C_N"/>
+    </vehicle>
+    <vehicle id="107" type="passenger" depart="1284.00">
+        <route edges="W_C C_W"/>
+    </vehicle>
+    <vehicle id="108" type="passenger" depart="1296.00">
+        <route edges="S_C C_S"/>
+    </vehicle>
+    <vehicle id="109" type="passenger" depart="1308.00">
+        <route edges="E_C C_N"/>
+    </vehicle>
+    <vehicle id="110" type="passenger" depart="1320.00">
+        <route edges="W_C C_S"/>
+    </vehicle>
+    <vehicle id="111" type="passenger" depart="1332.00">
+        <route edges="S_C C_S"/>
+    </vehicle>
+    <vehicle id="112" type="passenger" depart="1344.00">
+        <route edges="E_C C_S"/>
+    </vehicle>
+    <vehicle id="113" type="passenger" depart="1356.00">
+        <route edges="S_C C_W"/>
+    </vehicle>
+    <vehicle id="114" type="passenger" depart="1368.00">
+        <route edges="E_C C_W"/>
+    </vehicle>
+    <vehicle id="115" type="passenger" depart="1380.00">
+        <route edges="E_C C_E"/>
+    </vehicle>
+    <vehicle id="116" type="passenger" depart="1392.00">
+        <route edges="S_C C_S"/>
+    </vehicle>
+    <vehicle id="117" type="passenger" depart="1404.00">
+        <route edges="E_C C_E"/>
+    </vehicle>
+    <vehicle id="118" type="passenger" depart="1416.00">
+        <route edges="W_C C_E"/>
+    </vehicle>
+    <vehicle id="119" type="passenger" depart="1428.00">
+        <route edges="S_C C_S"/>
+    </vehicle>
+    <vehicle id="120" type="passenger" depart="1440.00">
+        <route edges="N_C C_S"/>
+    </vehicle>
+    <vehicle id="121" type="passenger" depart="1452.00">
+        <route edges="S_C C_W"/>
+    </vehicle>
+    <vehicle id="122" type="passenger" depart="1464.00">
+        <route edges="E_C C_S"/>
+    </vehicle>
+    <vehicle id="123" type="passenger" depart="1476.00">
+        <route edges="E_C C_N"/>
+    </vehicle>
+    <vehicle id="124" type="passenger" depart="1488.00">
+        <route edges="S_C C_N"/>
+    </vehicle>
+    <vehicle id="125" type="passenger" depart="1500.00">
+        <route edges="N_C C_W"/>
+    </vehicle>
+    <vehicle id="126" type="passenger" depart="1512.00">
+        <route edges="E_C C_N"/>
+    </vehicle>
+    <vehicle id="127" type="passenger" depart="1524.00">
+        <route edges="W_C C_W"/>
+    </vehicle>
+    <vehicle id="128" type="passenger" depart="1536.00">
+        <route edges="E_C C_E"/>
+    </vehicle>
+    <vehicle id="129" type="passenger" depart="1548.00">
+        <route edges="N_C C_W"/>
+    </vehicle>
+    <vehicle id="130" type="passenger" depart="1560.00">
+        <route edges="W_C C_W"/>
+    </vehicle>
+    <vehicle id="131" type="passenger" depart="1572.00">
+        <route edges="N_C C_E"/>
+    </vehicle>
+    <vehicle id="132" type="passenger" depart="1584.00">
+        <route edges="W_C C_S"/>
+    </vehicle>
+    <vehicle id="133" type="passenger" depart="1596.00">
+        <route edges="S_C C_W"/>
+    </vehicle>
+    <vehicle id="134" type="passenger" depart="1608.00">
+        <route edges="S_C C_E"/>
+    </vehicle>
+    <vehicle id="135" type="passenger" depart="1620.00">
+        <route edges="W_C C_N"/>
+    </vehicle>
+    <vehicle id="136" type="passenger" depart="1632.00">
+        <route edges="S_C C_W"/>
+    </vehicle>
+    <vehicle id="137" type="passenger" depart="1644.00">
+        <route edges="E_C C_E"/>
+    </vehicle>
+    <vehicle id="138" type="passenger" depart="1656.00">
+        <route edges="E_C C_S"/>
+    </vehicle>
+    <vehicle id="139" type="passenger" depart="1668.00">
+        <route edges="N_C C_S"/>
+    </vehicle>
+    <vehicle id="140" type="passenger" depart="1680.00">
+        <route edges="S_C C_E"/>
+    </vehicle>
+    <vehicle id="141" type="passenger" depart="1692.00">
+        <route edges="S_C C_N"/>
+    </vehicle>
+    <vehicle id="142" type="passenger" depart="1704.00">
+        <route edges="N_C C_W"/>
+    </vehicle>
+    <vehicle id="143" type="passenger" depart="1716.00">
+        <route edges="W_C C_E"/>
+    </vehicle>
+    <vehicle id="144" type="passenger" depart="1728.00">
+        <route edges="N_C C_N"/>
+    </vehicle>
+    <vehicle id="145" type="passenger" depart="1740.00">
+        <route edges="E_C C_W"/>
+    </vehicle>
+    <vehicle id="146" type="passenger" depart="1752.00">
+        <route edges="S_C C_N"/>
+    </vehicle>
+    <vehicle id="147" type="passenger" depart="1764.00">
+        <route edges="S_C C_S"/>
+    </vehicle>
+    <vehicle id="148" type="passenger" depart="1776.00">
+        <route edges="N_C C_E"/>
+    </vehicle>
+    <vehicle id="149" type="passenger" depart="1788.00">
+        <route edges="E_C C_W"/>
+    </vehicle>
+    <vehicle id="150" type="passenger" depart="1800.00">
+        <route edges="W_C C_S"/>
+    </vehicle>
+    <vehicle id="151" type="passenger" depart="1812.00">
+        <route edges="W_C C_S"/>
+    </vehicle>
+    <vehicle id="152" type="passenger" depart="1824.00">
+        <route edges="E_C C_E"/>
+    </vehicle>
+    <vehicle id="153" type="passenger" depart="1836.00">
+        <route edges="N_C C_W"/>
+    </vehicle>
+    <vehicle id="154" type="passenger" depart="1848.00">
+        <route edges="W_C C_W"/>
+    </vehicle>
+    <vehicle id="155" type="passenger" depart="1860.00">
+        <route edges="W_C C_E"/>
+    </vehicle>
+    <vehicle id="156" type="passenger" depart="1872.00">
+        <route edges="E_C C_E"/>
+    </vehicle>
+    <vehicle id="157" type="passenger" depart="1884.00">
+        <route edges="W_C C_W"/>
+    </vehicle>
+    <vehicle id="158" type="passenger" depart="1896.00">
+        <route edges="N_C C_S"/>
+    </vehicle>
+    <vehicle id="159" type="passenger" depart="1908.00">
+        <route edges="E_C C_W"/>
+    </vehicle>
+    <vehicle id="160" type="passenger" depart="1920.00">
+        <route edges="W_C C_W"/>
+    </vehicle>
+    <vehicle id="161" type="passenger" depart="1932.00">
+        <route edges="W_C C_W"/>
+    </vehicle>
+    <vehicle id="162" type="passenger" depart="1944.00">
+        <route edges="E_C C_S"/>
+    </vehicle>
+    <vehicle id="163" type="passenger" depart="1956.00">
+        <route edges="N_C C_W"/>
+    </vehicle>
+    <vehicle id="164" type="passenger" depart="1968.00">
+        <route edges="W_C C_W"/>
+    </vehicle>
+    <vehicle id="165" type="passenger" depart="1980.00">
+        <route edges="W_C C_N"/>
+    </vehicle>
+    <vehicle id="166" type="passenger" depart="1992.00">
+        <route edges="W_C C_E"/>
+    </vehicle>
+    <vehicle id="167" type="passenger" depart="2004.00">
+        <route edges="W_C C_W"/>
+    </vehicle>
+    <vehicle id="168" type="passenger" depart="2016.00">
+        <route edges="E_C C_W"/>
+    </vehicle>
+    <vehicle id="169" type="passenger" depart="2028.00">
+        <route edges="N_C C_N"/>
+    </vehicle>
+    <vehicle id="170" type="passenger" depart="2040.00">
+        <route edges="W_C C_E"/>
+    </vehicle>
+    <vehicle id="171" type="passenger" depart="2052.00">
+        <route edges="E_C C_E"/>
+    </vehicle>
+    <vehicle id="172" type="passenger" depart="2064.00">
+        <route edges="N_C C_W"/>
+    </vehicle>
+    <vehicle id="173" type="passenger" depart="2076.00">
+        <route edges="W_C C_N"/>
+    </vehicle>
+    <vehicle id="174" type="passenger" depart="2088.00">
+        <route edges="S_C C_N"/>
+    </vehicle>
+    <vehicle id="175" type="passenger" depart="2100.00">
+        <route edges="W_C C_S"/>
+    </vehicle>
+    <vehicle id="176" type="passenger" depart="2112.00">
+        <route edges="W_C C_E"/>
+    </vehicle>
+    <vehicle id="177" type="passenger" depart="2124.00">
+        <route edges="W_C C_E"/>
+    </vehicle>
+    <vehicle id="178" type="passenger" depart="2136.00">
+        <route edges="W_C C_N"/>
+    </vehicle>
+    <vehicle id="179" type="passenger" depart="2148.00">
+        <route edges="E_C C_N"/>
+    </vehicle>
+    <vehicle id="180" type="passenger" depart="2160.00">
+        <route edges="S_C C_N"/>
+    </vehicle>
+    <vehicle id="181" type="passenger" depart="2172.00">
+        <route edges="S_C C_S"/>
+    </vehicle>
+    <vehicle id="182" type="passenger" depart="2184.00">
+        <route edges="N_C C_S"/>
+    </vehicle>
+    <vehicle id="183" type="passenger" depart="2196.00">
+        <route edges="N_C C_S"/>
+    </vehicle>
+    <vehicle id="184" type="passenger" depart="2208.00">
+        <route edges="E_C C_W"/>
+    </vehicle>
+    <vehicle id="185" type="passenger" depart="2220.00">
+        <route edges="S_C C_S"/>
+    </vehicle>
+    <vehicle id="186" type="passenger" depart="2232.00">
+        <route edges="S_C C_S"/>
+    </vehicle>
+    <vehicle id="187" type="passenger" depart="2244.00">
+        <route edges="N_C C_E"/>
+    </vehicle>
+    <vehicle id="188" type="passenger" depart="2256.00">
+        <route edges="S_C C_N"/>
+    </vehicle>
+    <vehicle id="189" type="passenger" depart="2268.00">
+        <route edges="N_C C_W"/>
+    </vehicle>
+    <vehicle id="190" type="passenger" depart="2280.00">
+        <route edges="S_C C_N"/>
+    </vehicle>
+    <vehicle id="191" type="passenger" depart="2292.00">
+        <route edges="N_C C_N"/>
+    </vehicle>
+    <vehicle id="192" type="passenger" depart="2304.00">
+        <route edges="N_C C_N"/>
+    </vehicle>
+    <vehicle id="193" type="passenger" depart="2316.00">
+        <route edges="E_C C_N"/>
+    </vehicle>
+    <vehicle id="194" type="passenger" depart="2328.00">
+        <route edges="W_C C_S"/>
+    </vehicle>
+    <vehicle id="195" type="passenger" depart="2340.00">
+        <route edges="W_C C_S"/>
+    </vehicle>
+    <vehicle id="196" type="passenger" depart="2352.00">
+        <route edges="N_C C_S"/>
+    </vehicle>
+    <vehicle id="197" type="passenger" depart="2364.00">
+        <route edges="E_C C_N"/>
+    </vehicle>
+    <vehicle id="198" type="passenger" depart="2376.00">
+        <route edges="N_C C_S"/>
+    </vehicle>
+    <vehicle id="199" type="passenger" depart="2388.00">
+        <route edges="S_C C_N"/>
+    </vehicle>
+    <vehicle id="200" type="passenger" depart="2400.00">
+        <route edges="N_C C_E"/>
+    </vehicle>
+    <vehicle id="201" type="passenger" depart="2412.00">
+        <route edges="N_C C_W"/>
+    </vehicle>
+    <vehicle id="202" type="passenger" depart="2424.00">
+        <route edges="W_C C_E"/>
+    </vehicle>
+    <vehicle id="203" type="passenger" depart="2436.00">
+        <route edges="E_C C_S"/>
+    </vehicle>
+    <vehicle id="204" type="passenger" depart="2448.00">
+        <route edges="S_C C_N"/>
+    </vehicle>
+    <vehicle id="205" type="passenger" depart="2460.00">
+        <route edges="W_C C_W"/>
+    </vehicle>
+    <vehicle id="206" type="passenger" depart="2472.00">
+        <route edges="S_C C_E"/>
+    </vehicle>
+    <vehicle id="207" type="passenger" depart="2484.00">
+        <route edges="E_C C_E"/>
+    </vehicle>
+    <vehicle id="208" type="passenger" depart="2496.00">
+        <route edges="E_C C_N"/>
+    </vehicle>
+    <vehicle id="209" type="passenger" depart="2508.00">
+        <route edges="W_C C_E"/>
+    </vehicle>
+    <vehicle id="210" type="passenger" depart="2520.00">
+        <route edges="N_C C_S"/>
+    </vehicle>
+    <vehicle id="211" type="passenger" depart="2532.00">
+        <route edges="E_C C_S"/>
+    </vehicle>
+    <vehicle id="212" type="passenger" depart="2544.00">
+        <route edges="N_C C_E"/>
+    </vehicle>
+    <vehicle id="213" type="passenger" depart="2556.00">
+        <route edges="S_C C_E"/>
+    </vehicle>
+    <vehicle id="214" type="passenger" depart="2568.00">
+        <route edges="W_C C_W"/>
+    </vehicle>
+    <vehicle id="215" type="passenger" depart="2580.00">
+        <route edges="E_C C_N"/>
+    </vehicle>
+    <vehicle id="216" type="passenger" depart="2592.00">
+        <route edges="E_C C_W"/>
+    </vehicle>
+    <vehicle id="217" type="passenger" depart="2604.00">
+        <route edges="S_C C_E"/>
+    </vehicle>
+    <vehicle id="218" type="passenger" depart="2616.00">
+        <route edges="E_C C_W"/>
+    </vehicle>
+    <vehicle id="219" type="passenger" depart="2628.00">
+        <route edges="N_C C_W"/>
+    </vehicle>
+    <vehicle id="220" type="passenger" depart="2640.00">
+        <route edges="S_C C_W"/>
+    </vehicle>
+    <vehicle id="221" type="passenger" depart="2652.00">
+        <route edges="S_C C_W"/>
+    </vehicle>
+    <vehicle id="222" type="passenger" depart="2664.00">
+        <route edges="W_C C_S"/>
+    </vehicle>
+    <vehicle id="223" type="passenger" depart="2676.00">
+        <route edges="S_C C_S"/>
+    </vehicle>
+    <vehicle id="224" type="passenger" depart="2688.00">
+        <route edges="W_C C_S"/>
+    </vehicle>
+    <vehicle id="225" type="passenger" depart="2700.00">
+        <route edges="W_C C_S"/>
+    </vehicle>
+    <vehicle id="226" type="passenger" depart="2712.00">
+        <route edges="N_C C_N"/>
+    </vehicle>
+    <vehicle id="227" type="passenger" depart="2724.00">
+        <route edges="E_C C_S"/>
+    </vehicle>
+    <vehicle id="228" type="passenger" depart="2736.00">
+        <route edges="W_C C_S"/>
+    </vehicle>
+    <vehicle id="229" type="passenger" depart="2748.00">
+        <route edges="S_C C_N"/>
+    </vehicle>
+    <vehicle id="230" type="passenger" depart="2760.00">
+        <route edges="E_C C_N"/>
+    </vehicle>
+    <vehicle id="231" type="passenger" depart="2772.00">
+        <route edges="N_C C_N"/>
+    </vehicle>
+    <vehicle id="232" type="passenger" depart="2784.00">
+        <route edges="S_C C_E"/>
+    </vehicle>
+    <vehicle id="233" type="passenger" depart="2796.00">
+        <route edges="E_C C_S"/>
+    </vehicle>
+    <vehicle id="234" type="passenger" depart="2808.00">
+        <route edges="S_C C_E"/>
+    </vehicle>
+    <vehicle id="235" type="passenger" depart="2820.00">
+        <route edges="N_C C_S"/>
+    </vehicle>
+    <vehicle id="236" type="passenger" depart="2832.00">
+        <route edges="N_C C_E"/>
+    </vehicle>
+    <vehicle id="237" type="passenger" depart="2844.00">
+        <route edges="N_C C_W"/>
+    </vehicle>
+    <vehicle id="238" type="passenger" depart="2856.00">
+        <route edges="S_C C_S"/>
+    </vehicle>
+    <vehicle id="239" type="passenger" depart="2868.00">
+        <route edges="W_C C_W"/>
+    </vehicle>
+    <vehicle id="240" type="passenger" depart="2880.00">
+        <route edges="N_C C_E"/>
+    </vehicle>
+    <vehicle id="241" type="passenger" depart="2892.00">
+        <route edges="N_C C_W"/>
+    </vehicle>
+    <vehicle id="242" type="passenger" depart="2904.00">
+        <route edges="W_C C_W"/>
+    </vehicle>
+    <vehicle id="243" type="passenger" depart="2916.00">
+        <route edges="N_C C_S"/>
+    </vehicle>
+    <vehicle id="244" type="passenger" depart="2928.00">
+        <route edges="S_C C_S"/>
+    </vehicle>
+    <vehicle id="245" type="passenger" depart="2940.00">
+        <route edges="E_C C_E"/>
+    </vehicle>
+    <vehicle id="246" type="passenger" depart="2952.00">
+        <route edges="N_C C_E"/>
+    </vehicle>
+    <vehicle id="247" type="passenger" depart="2964.00">
+        <route edges="N_C C_S"/>
+    </vehicle>
+    <vehicle id="248" type="passenger" depart="2976.00">
+        <route edges="N_C C_E"/>
+    </vehicle>
+    <vehicle id="249" type="passenger" depart="2988.00">
+        <route edges="N_C C_E"/>
+    </vehicle>
+    <vehicle id="250" type="passenger" depart="3000.00">
+        <route edges="S_C C_E"/>
+    </vehicle>
+    <vehicle id="251" type="passenger" depart="3012.00">
+        <route edges="N_C C_S"/>
+    </vehicle>
+    <vehicle id="252" type="passenger" depart="3024.00">
+        <route edges="E_C C_S"/>
+    </vehicle>
+    <vehicle id="253" type="passenger" depart="3036.00">
+        <route edges="E_C C_N"/>
+    </vehicle>
+    <vehicle id="254" type="passenger" depart="3048.00">
+        <route edges="E_C C_N"/>
+    </vehicle>
+    <vehicle id="255" type="passenger" depart="3060.00">
+        <route edges="E_C C_N"/>
+    </vehicle>
+    <vehicle id="256" type="passenger" depart="3072.00">
+        <route edges="W_C C_N"/>
+    </vehicle>
+    <vehicle id="257" type="passenger" depart="3084.00">
+        <route edges="W_C C_W"/>
+    </vehicle>
+    <vehicle id="258" type="passenger" depart="3096.00">
+        <route edges="N_C C_E"/>
+    </vehicle>
+    <vehicle id="259" type="passenger" depart="3108.00">
+        <route edges="E_C C_S"/>
+    </vehicle>
+    <vehicle id="260" type="passenger" depart="3120.00">
+        <route edges="W_C C_N"/>
+    </vehicle>
+    <vehicle id="261" type="passenger" depart="3132.00">
+        <route edges="S_C C_W"/>
+    </vehicle>
+    <vehicle id="262" type="passenger" depart="3144.00">
+        <route edges="S_C C_W"/>
+    </vehicle>
+    <vehicle id="263" type="passenger" depart="3156.00">
+        <route edges="W_C C_E"/>
+    </vehicle>
+    <vehicle id="264" type="passenger" depart="3168.00">
+        <route edges="E_C C_E"/>
+    </vehicle>
+    <vehicle id="265" type="passenger" depart="3180.00">
+        <route edges="E_C C_S"/>
+    </vehicle>
+    <vehicle id="266" type="passenger" depart="3192.00">
+        <route edges="S_C C_E"/>
+    </vehicle>
+    <vehicle id="267" type="passenger" depart="3204.00">
+        <route edges="S_C C_W"/>
+    </vehicle>
+    <vehicle id="268" type="passenger" depart="3216.00">
+        <route edges="E_C C_S"/>
+    </vehicle>
+    <vehicle id="269" type="passenger" depart="3228.00">
+        <route edges="S_C C_E"/>
+    </vehicle>
+    <vehicle id="270" type="passenger" depart="3240.00">
+        <route edges="W_C C_W"/>
+    </vehicle>
+    <vehicle id="271" type="passenger" depart="3252.00">
+        <route edges="E_C C_E"/>
+    </vehicle>
+    <vehicle id="272" type="passenger" depart="3264.00">
+        <route edges="N_C C_S"/>
+    </vehicle>
+    <vehicle id="273" type="passenger" depart="3276.00">
+        <route edges="W_C C_N"/>
+    </vehicle>
+    <vehicle id="274" type="passenger" depart="3288.00">
+        <route edges="S_C C_E"/>
+    </vehicle>
+    <vehicle id="275" type="passenger" depart="3300.00">
+        <route edges="S_C C_S"/>
+    </vehicle>
+    <vehicle id="276" type="passenger" depart="3312.00">
+        <route edges="E_C C_W"/>
+    </vehicle>
+    <vehicle id="277" type="passenger" depart="3324.00">
+        <route edges="W_C C_S"/>
+    </vehicle>
+    <vehicle id="278" type="passenger" depart="3336.00">
+        <route edges="E_C C_W"/>
+    </vehicle>
+    <vehicle id="279" type="passenger" depart="3348.00">
+        <route edges="W_C C_N"/>
+    </vehicle>
+    <vehicle id="280" type="passenger" depart="3360.00">
+        <route edges="N_C C_N"/>
+    </vehicle>
+    <vehicle id="281" type="passenger" depart="3372.00">
+        <route edges="S_C C_N"/>
+    </vehicle>
+    <vehicle id="282" type="passenger" depart="3384.00">
+        <route edges="W_C C_W"/>
+    </vehicle>
+    <vehicle id="283" type="passenger" depart="3396.00">
+        <route edges="E_C C_W"/>
+    </vehicle>
+    <vehicle id="284" type="passenger" depart="3408.00">
+        <route edges="S_C C_W"/>
+    </vehicle>
+    <vehicle id="285" type="passenger" depart="3420.00">
+        <route edges="S_C C_N"/>
+    </vehicle>
+    <vehicle id="286" type="passenger" depart="3432.00">
+        <route edges="S_C C_W"/>
+    </vehicle>
+    <vehicle id="287" type="passenger" depart="3444.00">
+        <route edges="N_C C_W"/>
+    </vehicle>
+    <vehicle id="288" type="passenger" depart="3456.00">
+        <route edges="S_C C_N"/>
+    </vehicle>
+    <vehicle id="289" type="passenger" depart="3468.00">
+        <route edges="N_C C_S"/>
+    </vehicle>
+    <vehicle id="290" type="passenger" depart="3480.00">
+        <route edges="N_C C_W"/>
+    </vehicle>
+    <vehicle id="291" type="passenger" depart="3492.00">
+        <route edges="W_C C_E"/>
+    </vehicle>
+    <vehicle id="292" type="passenger" depart="3504.00">
+        <route edges="W_C C_E"/>
+    </vehicle>
+    <vehicle id="293" type="passenger" depart="3516.00">
+        <route edges="N_C C_S"/>
+    </vehicle>
+    <vehicle id="294" type="passenger" depart="3528.00">
+        <route edges="N_C C_E"/>
+    </vehicle>
+    <vehicle id="295" type="passenger" depart="3540.00">
+        <route edges="W_C C_E"/>
+    </vehicle>
+    <vehicle id="296" type="passenger" depart="3552.00">
+        <route edges="E_C C_W"/>
+    </vehicle>
+    <vehicle id="297" type="passenger" depart="3564.00">
+        <route edges="N_C C_W"/>
+    </vehicle>
+    <vehicle id="298" type="passenger" depart="3576.00">
+        <route edges="S_C C_N"/>
+    </vehicle>
+    <vehicle id="299" type="passenger" depart="3588.00">
+        <route edges="E_C C_W"/>
+    </vehicle>
+</routes>

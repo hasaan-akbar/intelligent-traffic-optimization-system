@@ -1,0 +1,13 @@
+{
+    "name": "rush_hour",
+    "description": "Asymmetric rush hour: the north-south axis carries 2.5 times the demand of the east-west axis.",
+    "route_set": "high",
+    "scale": 1.2,
+    "approach_multipliers": {
+        "north": 2.5,
+        "east": 1.0,
+        "south": 2.5,
+        "west": 1.0
+    },
+    "end_time": 3600
+}

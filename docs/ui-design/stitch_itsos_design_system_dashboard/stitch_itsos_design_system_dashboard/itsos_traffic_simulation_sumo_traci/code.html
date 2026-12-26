@@ -1,0 +1,711 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Traffic Simulation — ITSOS</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#B4C5FF',
+        'on-primary': '#002A78',
+        'primary-container': '#2563EB',
+        'on-primary-container': '#FFFFFF',
+        'secondary': '#A3ABC4',
+        'on-secondary': '#131B2E',
+        'secondary-container': '#222A3D',
+        'on-secondary-container': '#DAE2FD',
+        'success': '#34D399',
+        'on-success': '#022C22',
+        'success-container': '#064E3B',
+        'on-success-container': '#A7F3D0',
+        'warning': '#FBBF24',
+        'on-warning': '#451A03',
+        'warning-container': '#78350F',
+        'on-warning-container': '#FDE68A',
+        'error': '#F87171',
+        'on-error': '#450A0A',
+        'error-container': '#7F1D1D',
+        'on-error-container': '#FECACA',
+        'background': '#0B1326',
+        'on-background': '#DAE2FD',
+        'surface': '#0B1326',
+        'surface-container-lowest': '#060E20',
+        'surface-container-low': '#131B2E',
+        'surface-container': '#171F33',
+        'surface-container-high': '#222A3D',
+        'surface-container-highest': '#2D3449',
+        'on-surface': '#DAE2FD',
+        'on-surface-variant': '#A3ABC4',
+        'outline': '#8D90A0',
+        'outline-variant': '#333C52',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '12px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-sm': ['16px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['11px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+
+  <div class="min-h-[1024px] flex bg-surface text-on-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Persistent Left Sidebar (Verbatim Shell) -->
+    <aside id="app-sidebar" aria-label="Primary Navigation" class="hidden lg:flex lg:flex-col lg:w-64 lg:shrink-0 min-h-[1024px] bg-surface-container-lowest border-r border-outline-variant" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="h-16 px-5 flex items-center gap-3 border-b border-outline-variant shrink-0">
+        <div class="w-9 h-9 rounded bg-primary-container text-on-primary-container flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined text-[20px]">traffic</span>
+        </div>
+        <div class="flex flex-col min-w-0">
+          <span class="font-headline text-headline-sm text-on-surface tracking-tight" data-design-text-token="headline-sm">ITSOS</span>
+          <span class="font-label text-label-sm text-on-surface-variant truncate" data-design-text-token="label-sm">Signal Optimization</span>
+        </div>
+      </div>
+
+      <nav class="flex-1 px-3 py-4 flex flex-col gap-1 overflow-y-auto">
+        <a href="../dashboard/Dashboard.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high font-label text-label-lg transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">dashboard</span>
+          <span data-design-text-token="label-lg">Dashboard</span>
+        </a>
+        <a href="../intersections/Intersections.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high font-label text-label-lg transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">hub</span>
+          <span data-design-text-token="label-lg">Intersections</span>
+        </a>
+        <a href="#simulations" aria-current="page" class="flex items-center gap-3 px-3 py-2.5 rounded bg-primary-container text-on-primary-container font-label text-label-lg transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">directions_car</span>
+          <span data-design-text-token="label-lg">Simulations</span>
+        </a>
+        <a href="#video-analysis" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high font-label text-label-lg transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">videocam</span>
+          <span data-design-text-token="label-lg">Video Analysis</span>
+        </a>
+        <a href="#ga-optimization" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high font-label text-label-lg transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">genetics</span>
+          <span data-design-text-token="label-lg">GA Optimization</span>
+        </a>
+        <a href="#rl-training" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high font-label text-label-lg transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">neurology</span>
+          <span data-design-text-token="label-lg">RL Training</span>
+        </a>
+        <a href="#experiments" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high font-label text-label-lg transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">science</span>
+          <span data-design-text-token="label-lg">Experiments</span>
+        </a>
+        <a href="#comparison" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high font-label text-label-lg transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">compare_arrows</span>
+          <span data-design-text-token="label-lg">Comparison</span>
+        </a>
+        <a href="../reports/Reports.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high font-label text-label-lg transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">assessment</span>
+          <span data-design-text-token="label-lg">Reports</span>
+        </a>
+        <a href="../settings/Settings.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high font-label text-label-lg transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">settings</span>
+          <span data-design-text-token="label-lg">Settings</span>
+        </a>
+      </nav>
+
+      <div class="p-3 border-t border-outline-variant shrink-0">
+        <a href="../login/Login.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:text-error hover:bg-error-container/30 font-label text-label-lg transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">logout</span>
+          <span data-design-text-token="label-lg">Logout</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Mobile/Tablet Navigation Drawer -->
+    <dialog id="mobile-nav-drawer" data-component-id="modal-drawer" data-component-type="modal" data-component-variant="drawer" aria-labelledby="mobile-nav-title" class="m-0 h-full max-h-none w-72 bg-surface-container-lowest text-on-surface border-r border-outline-variant p-0 backdrop:bg-surface/80">
+      <header class="h-16 px-4 border-b border-outline-variant flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded bg-primary-container text-on-primary-container flex items-center justify-center">
+            <span class="material-symbols-outlined text-[18px]">traffic</span>
+          </div>
+          <h2 id="mobile-nav-title" class="font-headline text-headline-sm text-on-surface">ITSOS</h2>
+        </div>
+        <button type="button" id="close-drawer-btn" aria-label="Close navigation" class="inline-flex items-center justify-center w-8 h-8 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high">
+          <span class="material-symbols-outlined text-[20px]">close</span>
+        </button>
+      </header>
+      <nav class="p-3 flex flex-col gap-1">
+        <a href="../dashboard/Dashboard.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:bg-surface-container-high font-label text-label-lg">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">dashboard</span><span>Dashboard</span>
+        </a>
+        <a href="../intersections/Intersections.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:bg-surface-container-high font-label text-label-lg">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">hub</span><span>Intersections</span>
+        </a>
+        <a href="#simulations" class="flex items-center gap-3 px-3 py-2.5 rounded bg-primary-container text-on-primary-container font-label text-label-lg">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">directions_car</span><span>Simulations</span>
+        </a>
+        <a href="#video-analysis" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:bg-surface-container-high font-label text-label-lg">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">videocam</span><span>Video Analysis</span>
+        </a>
+        <a href="#ga-optimization" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:bg-surface-container-high font-label text-label-lg">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">genetics</span><span>GA Optimization</span>
+        </a>
+        <a href="#rl-training" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:bg-surface-container-high font-label text-label-lg">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">neurology</span><span>RL Training</span>
+        </a>
+        <a href="#experiments" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:bg-surface-container-high font-label text-label-lg">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">science</span><span>Experiments</span>
+        </a>
+        <a href="#comparison" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:bg-surface-container-high font-label text-label-lg">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">compare_arrows</span><span>Comparison</span>
+        </a>
+        <a href="../reports/Reports.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:bg-surface-container-high font-label text-label-lg">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">assessment</span><span>Reports</span>
+        </a>
+        <a href="../settings/Settings.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:bg-surface-container-high font-label text-label-lg">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">settings</span><span>Settings</span>
+        </a>
+        <div class="my-2 border-t border-outline-variant"></div>
+        <a href="../login/Login.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:text-error font-label text-label-lg">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">logout</span><span>Logout</span>
+        </a>
+      </nav>
+    </dialog>
+
+    <!-- Main Workspace Column -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <!-- Top Navigation Bar -->
+      <header class="sticky top-0 z-20 h-16 px-4 lg:px-6 bg-surface-container-low border-b border-outline-variant flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3 min-w-0">
+          <button type="button" id="open-drawer-btn" aria-label="Open navigation menu" class="lg:hidden inline-flex items-center justify-center w-9 h-9 rounded bg-surface-container text-on-surface-variant border border-outline-variant hover:text-on-surface hover:bg-surface-container-high">
+            <span class="material-symbols-outlined text-[20px]">menu</span>
+          </button>
+          <div class="flex flex-col min-w-0">
+            <nav aria-label="Breadcrumb" class="flex items-center gap-1.5 text-on-surface-variant">
+              <span class="font-label text-label-sm">ITSOS</span>
+              <span class="font-label text-label-sm text-outline" aria-hidden="true">/</span>
+              <span class="font-label text-label-sm text-primary">Simulations</span>
+            </nav>
+            <span class="font-headline text-headline-sm text-on-surface truncate">Traffic Simulation</span>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <div class="hidden md:block relative w-64">
+            <span aria-hidden="true" class="material-symbols-outlined text-[18px] text-on-surface-variant absolute left-3 top-1/2 -translate-y-1/2">search</span>
+            <input type="search" placeholder="Search intersections or runs…" aria-label="Search intersections or runs" class="w-full pl-9 pr-3 py-1.5 rounded bg-surface-container border border-outline-variant text-body-sm text-on-surface placeholder:text-outline focus:border-primary focus:ring-1 focus:ring-primary">
+          </div>
+          <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="System notifications" class="relative inline-flex items-center justify-center w-9 h-9 rounded bg-surface-container text-on-surface-variant border border-outline-variant hover:text-on-surface hover:bg-surface-container-high">
+            <span class="material-symbols-outlined text-[20px]">notifications</span>
+            <span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-warning" aria-hidden="true"></span>
+          </button>
+          <button type="button" class="flex items-center gap-2.5 pl-2 pr-3 py-1.5 rounded bg-surface-container border border-outline-variant hover:bg-surface-container-high">
+            <span class="w-7 h-7 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center font-label text-label-sm">ER</span>
+            <div class="hidden sm:flex flex-col items-start text-left">
+              <span class="font-label text-label-md text-on-surface leading-none">Dr. E. Rostova</span>
+              <span class="font-body text-body-sm text-on-surface-variant leading-none mt-0.5">Traffic Lead</span>
+            </div>
+            <span class="material-symbols-outlined text-[16px] text-on-surface-variant hidden sm:inline-block" aria-hidden="true">expand_more</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Main Content -->
+      <main class="flex-1 p-4 lg:p-6 flex flex-col gap-6 max-w-[1440px] w-full mx-auto">
+        <!-- Page Header + Simulation State Switcher -->
+        <section class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div class="flex flex-col gap-1">
+            <div class="flex flex-wrap items-center gap-2.5">
+              <h1 class="font-headline text-headline-lg text-on-surface" data-design-text-token="headline-lg">Traffic Simulation</h1>
+              <span id="sim-status-badge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-sm bg-surface-container-high text-on-surface-variant border border-outline-variant font-label text-label-sm">
+                <span id="sim-status-dot" class="w-2 h-2 rounded-full bg-outline" aria-hidden="true"></span>
+                <span id="sim-status-text">Idle · Not running</span>
+              </span>
+            </div>
+            <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">
+              Configure and execute intelligent traffic simulations via SUMO and TraCI.
+            </p>
+          </div>
+
+          <!-- Interactive State Preview Selector (Idle / Loading / Running / Paused / Completed / Failed) -->
+          <div class="flex items-center gap-2 shrink-0">
+            <label for="preview-state-select" class="font-label text-label-sm text-on-surface-variant">Preview state:</label>
+            <select id="preview-state-select" class="px-3 py-1.5 rounded bg-surface-container border border-outline-variant font-label text-label-md text-on-surface focus:border-primary focus:ring-1 focus:ring-primary">
+              <option value="idle" selected>Idle (Default)</option>
+              <option value="loading">Loading (Initializing TraCI)</option>
+              <option value="running">Running (Illustrative)</option>
+              <option value="paused">Paused</option>
+              <option value="completed">Completed</option>
+              <option value="failed">Failed (Worker Error)</option>
+            </select>
+          </div>
+        </section>
+
+        <!-- State Alert Banner (Shown for Loading / Completed / Failed states) -->
+        <div id="state-alert-banner" class="hidden items-center justify-between gap-3 px-4 py-3 rounded-md border">
+          <div class="flex items-center gap-3">
+            <span id="state-alert-icon" class="material-symbols-outlined text-[20px]">info</span>
+            <span id="state-alert-msg" class="font-body text-body-md">Status message</span>
+          </div>
+        </div>
+
+        <!-- Primary Split: Configuration (4 cols) + Central Simulation Visualization & Controls (8 cols) -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <!-- SECTION 1: SIMULATION CONFIGURATION -->
+          <aside aria-label="Simulation Configuration" class="lg:col-span-4 bg-surface-container border border-outline-variant rounded-md p-5 flex flex-col gap-4">
+            <header class="border-b border-outline-variant pb-3 flex items-center justify-between gap-2">
+              <h2 class="font-headline text-headline-sm text-on-surface">Simulation Configuration</h2>
+              <span class="font-mono text-mono-sm text-outline">TraCI</span>
+            </header>
+
+            <form id="sim-config-form" class="flex flex-col gap-4">
+              <label class="flex flex-col gap-1.5">
+                <span class="font-label text-label-md text-on-surface">Simulation Name</span>
+                <input type="text" value="sim_4way_ga_medium_01" class="w-full px-3 py-2 rounded bg-surface-container-low border border-outline-variant font-mono text-mono-sm text-on-surface focus:border-primary focus:ring-1 focus:ring-primary">
+              </label>
+
+              <label class="flex flex-col gap-1.5">
+                <span class="font-label text-label-md text-on-surface">Select Intersection</span>
+                <select class="w-full px-3 py-2 rounded bg-surface-container-low border border-outline-variant text-body-sm text-on-surface focus:border-primary focus:ring-1 focus:ring-primary">
+                  <option selected>INT-001 · Four-Way SUMO Network</option>
+                  <option>SMP-104 · Arterial Peak (Sample)</option>
+                </select>
+              </label>
+
+              <label class="flex flex-col gap-1.5">
+                <span class="font-label text-label-md text-on-surface">Traffic Scenario</span>
+                <select class="w-full px-3 py-2 rounded bg-surface-container-low border border-outline-variant text-body-sm text-on-surface focus:border-primary focus:ring-1 focus:ring-primary">
+                  <option selected>Balanced 4-Way Demand</option>
+                  <option>Morning Peak Corridor</option>
+                  <option>Incident / Lane Reduction</option>
+                </select>
+              </label>
+
+              <!-- Traffic Density Selection -->
+              <div class="flex flex-col gap-1.5">
+                <span class="font-label text-label-md text-on-surface">Traffic Density</span>
+                <div class="grid grid-cols-3 gap-1.5" role="group" aria-label="Traffic density">
+                  <button type="button" aria-label="Low Traffic" class="density-btn px-2 py-2 rounded bg-surface-container-low border border-outline-variant font-label text-label-sm text-on-surface-variant hover:text-on-surface">Low</button>
+                  <button type="button" aria-label="Medium Traffic" class="density-btn px-2 py-2 rounded bg-primary-container text-on-primary-container border border-primary font-label text-label-sm">Medium</button>
+                  <button type="button" aria-label="High Traffic" class="density-btn px-2 py-2 rounded bg-surface-container-low border border-outline-variant font-label text-label-sm text-on-surface-variant hover:text-on-surface">High</button>
+                </div>
+              </div>
+
+              <label class="flex flex-col gap-1.5">
+                <span class="font-label text-label-md text-on-surface">SUMO Configuration File</span>
+                <input type="text" value="base_4way.sumocfg" class="w-full px-3 py-2 rounded bg-surface-container-low border border-outline-variant font-mono text-mono-sm text-on-surface focus:border-primary focus:ring-1 focus:ring-primary">
+              </label>
+
+              <label class="flex flex-col gap-1.5">
+                <span class="font-label text-label-md text-on-surface">Controller Selection</span>
+                <select class="w-full px-3 py-2 rounded bg-surface-container-low border border-outline-variant text-body-sm text-on-surface focus:border-primary focus:ring-1 focus:ring-primary">
+                  <option>Fixed-Time (Webster Baseline)</option>
+                  <option selected>Genetic Algorithm (NSGA-II)</option>
+                  <option>Reinforcement Learning (PPO)</option>
+                </select>
+              </label>
+
+              <label class="flex flex-col gap-1.5">
+                <span class="font-label text-label-md text-on-surface">Simulation Duration (seconds)</span>
+                <input type="number" value="3600" min="300" max="86400" class="w-full px-3 py-2 rounded bg-surface-container-low border border-outline-variant font-mono text-mono-md text-on-surface tabular-nums focus:border-primary focus:ring-1 focus:ring-primary">
+              </label>
+
+              <button id="config-start-btn" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="w-full mt-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded bg-primary-container text-on-primary-container hover:bg-primary hover:text-on-primary font-label text-label-lg transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">play_arrow</span>
+                <span>Start Simulation</span>
+              </button>
+            </form>
+          </aside>
+
+          <!-- SECTION 2 & SECTION 3: CENTRAL SIMULATION VISUALIZATION + CONTROLS -->
+          <div class="lg:col-span-8 flex flex-col gap-4">
+            <article class="bg-surface-container border border-outline-variant rounded-md overflow-hidden flex flex-col">
+              <header class="px-5 py-3.5 border-b border-outline-variant bg-surface-container-low flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-2.5">
+                  <span class="material-symbols-outlined text-[20px] text-primary" aria-hidden="true">grid_view</span>
+                  <h2 class="font-headline text-headline-sm text-on-surface">SUMO 4-Way Intersection Viewport</h2>
+                </div>
+                <span class="px-2 py-0.5 rounded-sm bg-warning-container text-on-warning-container font-label text-label-sm">Illustrative schematic preview</span>
+              </header>
+
+              <!-- Central SUMO-Style Canvas -->
+              <div class="bg-surface-container-lowest p-4 sm:p-6 flex items-center justify-center relative">
+                <svg viewBox="0 0 640 420" class="w-full max-w-2xl h-80 sm:h-96" role="img" aria-label="SUMO four-way intersection simulation viewport showing lanes, vehicles, queues, signal indicators, and directional movement">
+                  <!-- Background Grid -->
+                  <defs>
+                    <pattern id="sumo-grid" width="32" height="32" patternUnits="userSpaceOnUse">
+                      <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#131B2E" stroke-width="1"></path>
+                    </pattern>
+                  </defs>
+                  <rect width="640" height="420" fill="url(#sumo-grid)"></rect>
+
+                  <!-- North-South Road (4 lanes total: 2 inbound, 2 outbound) -->
+                  <rect x="256" y="0" width="128" height="420" fill="#171F33" stroke="#333C52" stroke-width="1.5"></rect>
+                  <!-- East-West Road (4 lanes total: 2 inbound, 2 outbound) -->
+                  <rect x="0" y="146" width="640" height="128" fill="#171F33" stroke="#333C52" stroke-width="1.5"></rect>
+                  <!-- Central Intersection Box -->
+                  <rect x="256" y="146" width="128" height="128" fill="#222A3D" stroke="#434655" stroke-width="1.5"></rect>
+
+                  <!-- Median Double Lines -->
+                  <line x1="320" y1="0" x2="320" y2="146" stroke="#FBBF24" stroke-width="2"></line>
+                  <line x1="320" y1="274" x2="320" y2="420" stroke="#FBBF24" stroke-width="2"></line>
+                  <line x1="0" y1="210" x2="256" y2="210" stroke="#FBBF24" stroke-width="2"></line>
+                  <line x1="384" y1="210" x2="640" y2="210" stroke="#FBBF24" stroke-width="2"></line>
+
+                  <!-- Dashed Lane Dividers -->
+                  <line x1="288" y1="0" x2="288" y2="146" stroke="#64748B" stroke-dasharray="8 6" stroke-width="1"></line>
+                  <line x1="352" y1="0" x2="352" y2="146" stroke="#64748B" stroke-dasharray="8 6" stroke-width="1"></line>
+                  <line x1="288" y1="274" x2="288" y2="420" stroke="#64748B" stroke-dasharray="8 6" stroke-width="1"></line>
+                  <line x1="352" y1="274" x2="352" y2="420" stroke="#64748B" stroke-dasharray="8 6" stroke-width="1"></line>
+                  <line x1="0" y1="178" x2="256" y2="178" stroke="#64748B" stroke-dasharray="8 6" stroke-width="1"></line>
+                  <line x1="0" y1="242" x2="256" y2="242" stroke="#64748B" stroke-dasharray="8 6" stroke-width="1"></line>
+                  <line x1="384" y1="178" x2="640" y2="178" stroke="#64748B" stroke-dasharray="8 6" stroke-width="1"></line>
+                  <line x1="384" y1="242" x2="640" y2="242" stroke="#64748B" stroke-dasharray="8 6" stroke-width="1"></line>
+
+                  <!-- Signal Stop Bars (N/S Green, E/W Red) -->
+                  <line x1="258" y1="144" x2="318" y2="144" stroke="#34D399" stroke-width="4"></line>
+                  <line x1="322" y1="276" x2="382" y2="276" stroke="#34D399" stroke-width="4"></line>
+                  <line x1="254" y1="212" x2="254" y2="272" stroke="#F87171" stroke-width="4"></line>
+                  <line x1="386" y1="148" x2="386" y2="208" stroke="#F87171" stroke-width="4"></line>
+
+                  <!-- Vehicles: North Inbound (Moving South, Green) -->
+                  <rect x="266" y="24" width="12" height="22" rx="2" fill="#2563EB"></rect>
+                  <rect x="266" y="64" width="12" height="22" rx="2" fill="#2563EB"></rect>
+                  <rect x="298" y="106" width="12" height="22" rx="2" fill="#34D399"></rect>
+                  <!-- Directional Arrow N->S -->
+                  <path d="M 272 132 L 272 158 M 268 152 L 272 158 L 276 152" stroke="#34D399" stroke-width="1.5" fill="none"></path>
+
+                  <!-- Vehicles: South Inbound (Moving North, Green) -->
+                  <rect x="330" y="290" width="12" height="22" rx="2" fill="#2563EB"></rect>
+                  <rect x="330" y="330" width="12" height="22" rx="2" fill="#2563EB"></rect>
+                  <rect x="362" y="365" width="12" height="22" rx="2" fill="#34D399"></rect>
+                  <!-- Directional Arrow S->N -->
+                  <path d="M 336 286 L 336 260 M 332 266 L 336 260 L 340 266" stroke="#34D399" stroke-width="1.5" fill="none"></path>
+
+                  <!-- Vehicles: West Inbound (Queued at Red Signal) -->
+                  <rect x="220" y="220" width="22" height="12" rx="2" fill="#FBBF24"></rect>
+                  <rect x="190" y="220" width="22" height="12" rx="2" fill="#FBBF24"></rect>
+                  <rect x="160" y="220" width="22" height="12" rx="2" fill="#F87171"></rect>
+                  <rect x="220" y="252" width="22" height="12" rx="2" fill="#FBBF24"></rect>
+                  <rect x="190" y="252" width="22" height="12" rx="2" fill="#FBBF24"></rect>
+
+                  <!-- Vehicles: East Inbound (Queued at Red Signal) -->
+                  <rect x="396" y="156" width="22" height="12" rx="2" fill="#FBBF24"></rect>
+                  <rect x="426" y="156" width="22" height="12" rx="2" fill="#FBBF24"></rect>
+                  <rect x="456" y="156" width="22" height="12" rx="2" fill="#F87171"></rect>
+                  <rect x="396" y="188" width="22" height="12" rx="2" fill="#FBBF24"></rect>
+
+                  <!-- Approach Labels -->
+                  <text x="396" y="24" fill="#A3ABC4" font-size="11" font-family="JetBrains Mono">N_in (Green)</text>
+                  <text x="150" y="405" fill="#A3ABC4" font-size="11" font-family="JetBrains Mono">S_in (Green)</text>
+                  <text x="16" y="294" fill="#A3ABC4" font-size="11" font-family="JetBrains Mono">W_in (Red · Queue: 5)</text>
+                  <text x="480" y="136" fill="#A3ABC4" font-size="11" font-family="JetBrains Mono">E_in (Red · Queue: 4)</text>
+                </svg>
+              </div>
+
+              <!-- SECTION 3: SIMULATION CONTROLS -->
+              <footer class="px-5 py-3.5 border-t border-outline-variant bg-surface-container-low flex flex-wrap items-center justify-between gap-3">
+                <div class="flex flex-wrap items-center gap-2">
+                  <button type="button" class="ctrl-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-primary-container text-on-primary-container hover:bg-primary hover:text-on-primary font-label text-label-md" data-action="running">
+                    <span class="material-symbols-outlined text-[16px]">play_arrow</span><span>Start</span>
+                  </button>
+                  <button type="button" class="ctrl-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-surface-container-high text-on-surface border border-outline-variant hover:bg-surface-container-highest font-label text-label-md" data-action="paused">
+                    <span class="material-symbols-outlined text-[16px]">pause</span><span>Pause</span>
+                  </button>
+                  <button type="button" class="ctrl-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-surface-container-high text-on-surface border border-outline-variant hover:bg-surface-container-highest font-label text-label-md" data-action="running">
+                    <span class="material-symbols-outlined text-[16px]">play_circle</span><span>Resume</span>
+                  </button>
+                  <button type="button" class="ctrl-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-error-container text-on-error-container hover:bg-error hover:text-on-error font-label text-label-md" data-action="completed">
+                    <span class="material-symbols-outlined text-[16px]">stop</span><span>Stop</span>
+                  </button>
+                  <button type="button" class="ctrl-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high font-label text-label-md" data-action="idle">
+                    <span class="material-symbols-outlined text-[16px]">restart_alt</span><span>Reset</span>
+                  </button>
+                </div>
+
+                <div class="flex items-center gap-2">
+                  <label for="sim-speed" class="font-label text-label-sm text-on-surface-variant">Speed:</label>
+                  <select id="sim-speed" class="px-2.5 py-1 rounded bg-surface-container border border-outline-variant font-mono text-mono-sm text-on-surface focus:border-primary">
+                    <option value="0.5x">0.5x</option>
+                    <option value="1x" selected>1.0x</option>
+                    <option value="2x">2.0x</option>
+                    <option value="5x">5.0x</option>
+                    <option value="10x">10.0x</option>
+                  </select>
+                </div>
+              </footer>
+            </article>
+          </div>
+        </section>
+
+        <!-- SECTION 4: LIVE SIMULATION METRICS (7 Metrics) -->
+        <section aria-label="Simulation Telemetry Metrics" class="grid grid-cols-2 sm:grid-cols-4 xl:grid-cols-7 gap-3">
+          <div class="bg-surface-container border border-outline-variant rounded-md p-3.5 flex flex-col gap-1">
+            <span class="font-label text-label-sm text-on-surface-variant">Simulation Time</span>
+            <span id="m-time" class="font-mono text-mono-md text-on-surface tabular-nums">00:00 / 60:00</span>
+          </div>
+          <div class="bg-surface-container border border-outline-variant rounded-md p-3.5 flex flex-col gap-1">
+            <span class="font-label text-label-sm text-on-surface-variant">Total Vehicles</span>
+            <span id="m-total" class="font-mono text-mono-md text-on-surface tabular-nums">0</span>
+          </div>
+          <div class="bg-surface-container border border-outline-variant rounded-md p-3.5 flex flex-col gap-1">
+            <span class="font-label text-label-sm text-on-surface-variant">Active Vehicles</span>
+            <span id="m-active" class="font-mono text-mono-md text-on-surface tabular-nums">0</span>
+          </div>
+          <div class="bg-surface-container border border-outline-variant rounded-md p-3.5 flex flex-col gap-1">
+            <span class="font-label text-label-sm text-on-surface-variant">Avg. Wait Time</span>
+            <span id="m-wait" class="font-mono text-mono-md text-on-surface tabular-nums">0.0 s</span>
+          </div>
+          <div class="bg-surface-container border border-outline-variant rounded-md p-3.5 flex flex-col gap-1">
+            <span class="font-label text-label-sm text-on-surface-variant">Avg. Speed</span>
+            <span id="m-speed" class="font-mono text-mono-md text-on-surface tabular-nums">0.0 km/h</span>
+          </div>
+          <div class="bg-surface-container border border-outline-variant rounded-md p-3.5 flex flex-col gap-1">
+            <span class="font-label text-label-sm text-on-surface-variant">Queue Length</span>
+            <span id="m-queue" class="font-mono text-mono-md text-on-surface tabular-nums">0 veh</span>
+          </div>
+          <div class="bg-surface-container border border-outline-variant rounded-md p-3.5 flex flex-col gap-1">
+            <span class="font-label text-label-sm text-on-surface-variant">Throughput</span>
+            <span id="m-throughput" class="font-mono text-mono-md text-on-surface tabular-nums">0 v/h</span>
+          </div>
+        </section>
+
+        <!-- SECTION 5 & SECTION 6: LANE MONITORING + EXECUTION LOGS -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+          <!-- SECTION 5: LANE MONITORING -->
+          <div class="lg:col-span-7 bg-surface-container border border-outline-variant rounded-md overflow-hidden flex flex-col">
+            <header class="px-5 py-3.5 border-b border-outline-variant bg-surface-container-low flex items-center justify-between gap-2">
+              <h2 class="font-headline text-headline-sm text-on-surface">Lane Monitoring</h2>
+              <span class="font-label text-label-sm text-outline">Illustrative lane telemetry</span>
+            </header>
+            <div class="overflow-x-auto flex-1">
+              <table class="w-full text-left border-collapse">
+                <thead class="bg-surface-container-low border-b border-outline-variant">
+                  <tr>
+                    <th scope="col" class="px-4 py-2.5 font-label text-label-md text-on-surface-variant">Lane ID</th>
+                    <th scope="col" class="px-4 py-2.5 font-label text-label-md text-on-surface-variant">Vehicles</th>
+                    <th scope="col" class="px-4 py-2.5 font-label text-label-md text-on-surface-variant">Queue</th>
+                    <th scope="col" class="px-4 py-2.5 font-label text-label-md text-on-surface-variant">Avg. Speed</th>
+                    <th scope="col" class="px-4 py-2.5 font-label text-label-md text-on-surface-variant">Signal</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-outline-variant font-mono text-mono-sm">
+                  <tr class="hover:bg-surface-container-high">
+                    <td class="px-4 py-2.5 text-primary">N_in_0</td>
+                    <td class="px-4 py-2.5 text-on-surface tabular-nums">3</td>
+                    <td class="px-4 py-2.5 text-on-surface tabular-nums">0 veh</td>
+                    <td class="px-4 py-2.5 text-on-surface tabular-nums">44.2 km/h</td>
+                    <td class="px-4 py-2.5"><span class="px-2 py-0.5 rounded-sm bg-success-container text-on-success-container font-label text-label-sm">Green</span></td>
+                  </tr>
+                  <tr class="hover:bg-surface-container-high">
+                    <td class="px-4 py-2.5 text-primary">S_in_0</td>
+                    <td class="px-4 py-2.5 text-on-surface tabular-nums">3</td>
+                    <td class="px-4 py-2.5 text-on-surface tabular-nums">0 veh</td>
+                    <td class="px-4 py-2.5 text-on-surface tabular-nums">42.8 km/h</td>
+                    <td class="px-4 py-2.5"><span class="px-2 py-0.5 rounded-sm bg-success-container text-on-success-container font-label text-label-sm">Green</span></td>
+                  </tr>
+                  <tr class="hover:bg-surface-container-high">
+                    <td class="px-4 py-2.5 text-primary">W_in_0</td>
+                    <td class="px-4 py-2.5 text-on-surface tabular-nums">5</td>
+                    <td class="px-4 py-2.5 text-warning tabular-nums">5 veh</td>
+                    <td class="px-4 py-2.5 text-on-surface tabular-nums">4.1 km/h</td>
+                    <td class="px-4 py-2.5"><span class="px-2 py-0.5 rounded-sm bg-error-container text-on-error-container font-label text-label-sm">Red</span></td>
+                  </tr>
+                  <tr class="hover:bg-surface-container-high">
+                    <td class="px-4 py-2.5 text-primary">E_in_0</td>
+                    <td class="px-4 py-2.5 text-on-surface tabular-nums">4</td>
+                    <td class="px-4 py-2.5 text-warning tabular-nums">4 veh</td>
+                    <td class="px-4 py-2.5 text-on-surface tabular-nums">5.6 km/h</td>
+                    <td class="px-4 py-2.5"><span class="px-2 py-0.5 rounded-sm bg-error-container text-on-error-container font-label text-label-sm">Red</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- SECTION 6: EXECUTION LOGS -->
+          <article class="lg:col-span-5 bg-surface-container border border-outline-variant rounded-md overflow-hidden flex flex-col">
+            <header class="px-5 py-3.5 border-b border-outline-variant bg-surface-container-low flex items-center justify-between gap-2">
+              <h2 class="font-headline text-headline-sm text-on-surface">Execution Logs</h2>
+              <span class="font-mono text-mono-sm text-outline">SUMO / TraCI</span>
+            </header>
+            <div id="exec-logs" class="flex-1 p-4 bg-surface-container-lowest font-mono text-mono-sm text-on-surface-variant flex flex-col gap-2 overflow-y-auto max-h-56">
+              <div><span class="text-outline">[07:01:02]</span> <span class="text-primary">INFO</span> Loaded network config <span class="text-on-surface">base_4way.sumocfg</span></div>
+              <div><span class="text-outline">[07:01:04]</span> <span class="text-primary">INFO</span> Selected controller: <span class="text-on-surface">GA (NSGA-II)</span></div>
+              <div><span class="text-outline">[07:01:05]</span> <span class="text-warning">READY</span> Simulation is idle. Click Start Simulation to dispatch TraCI worker.</div>
+            </div>
+          </article>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var drawer = document.getElementById('mobile-nav-drawer');
+      var openBtn = document.getElementById('open-drawer-btn');
+      var closeBtn = document.getElementById('close-drawer-btn');
+      if (drawer && openBtn && closeBtn) {
+        openBtn.addEventListener('click', function () { drawer.showModal(); });
+        closeBtn.addEventListener('click', function () { drawer.close(); });
+        drawer.addEventListener('click', function (e) { if (e.target === drawer) drawer.close(); });
+      }
+
+      document.querySelectorAll('.density-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          document.querySelectorAll('.density-btn').forEach(function (b) {
+            b.className = 'density-btn px-2 py-2 rounded bg-surface-container-low border border-outline-variant font-label text-label-sm text-on-surface-variant hover:text-on-surface';
+          });
+          btn.className = 'density-btn px-2 py-2 rounded bg-primary-container text-on-primary-container border border-primary font-label text-label-sm';
+        });
+      });
+
+      var stateSelect = document.getElementById('preview-state-select');
+      var badge = document.getElementById('sim-status-badge');
+      var dot = document.getElementById('sim-status-dot');
+      var badgeText = document.getElementById('sim-status-text');
+      var banner = document.getElementById('state-alert-banner');
+      var bannerIcon = document.getElementById('state-alert-icon');
+      var bannerMsg = document.getElementById('state-alert-msg');
+
+      var mTime = document.getElementById('m-time');
+      var mTotal = document.getElementById('m-total');
+      var mActive = document.getElementById('m-active');
+      var mWait = document.getElementById('m-wait');
+      var mSpeed = document.getElementById('m-speed');
+      var mQueue = document.getElementById('m-queue');
+      var mThroughput = document.getElementById('m-throughput');
+
+      var states = {
+        idle: {
+          text: 'Idle · Not running',
+          badgeClass: 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-sm bg-surface-container-high text-on-surface-variant border border-outline-variant font-label text-label-sm',
+          dotClass: 'w-2 h-2 rounded-full bg-outline',
+          banner: null,
+          metrics: ['00:00 / 60:00', '0', '0', '0.0 s', '0.0 km/h', '0 veh', '0 v/h']
+        },
+        loading: {
+          text: 'Loading · Initializing TraCI',
+          badgeClass: 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-sm bg-surface-container-highest text-primary border border-primary/40 font-label text-label-sm',
+          dotClass: 'w-2 h-2 rounded-full bg-primary',
+          banner: { cls: 'flex items-center justify-between gap-3 px-4 py-3 rounded-md border bg-surface-container-high border-primary/40 text-on-surface', icon: 'progress_activity', msg: 'Spawning SUMO process and binding TraCI socket on port 8813…' },
+          metrics: ['00:00 / 60:00', '0', '0', '0.0 s', '0.0 km/h', '0 veh', '0 v/h']
+        },
+        running: {
+          text: 'Running · Illustrative preview',
+          badgeClass: 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-sm bg-success-container text-on-success-container border border-success/40 font-label text-label-sm',
+          dotClass: 'w-2 h-2 rounded-full bg-success',
+          banner: null,
+          metrics: ['18:42 / 60:00', '548', '15', '23.4 s', '36.8 km/h', '9 veh', '1,760 v/h']
+        },
+        paused: {
+          text: 'Paused · Step 1,122',
+          badgeClass: 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-sm bg-warning-container text-on-warning-container border border-warning/40 font-label text-label-sm',
+          dotClass: 'w-2 h-2 rounded-full bg-warning',
+          banner: { cls: 'flex items-center justify-between gap-3 px-4 py-3 rounded-md border bg-warning-container/40 border-warning/40 text-on-warning-container', icon: 'pause_circle', msg: 'Simulation paused at step 1,122. Click Resume to continue TraCI stepping.' },
+          metrics: ['18:42 / 60:00', '548', '15', '23.4 s', '36.8 km/h', '9 veh', '1,760 v/h']
+        },
+        completed: {
+          text: 'Completed · 3,600 s',
+          badgeClass: 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-sm bg-success-container text-on-success-container border border-success/40 font-label text-label-sm',
+          dotClass: 'w-2 h-2 rounded-full bg-success',
+          banner: { cls: 'flex items-center justify-between gap-3 px-4 py-3 rounded-md border bg-success-container/50 border-success/40 text-on-success-container', icon: 'check_circle', msg: 'Simulation completed. Tripinfo and queue statistics are ready for comparison.' },
+          metrics: ['60:00 / 60:00', '1,760', '0', '24.8 s', '38.1 km/h', '0 veh', '1,760 v/h']
+        },
+        failed: {
+          text: 'Failed · TraCI Error',
+          badgeClass: 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-sm bg-error-container text-on-error-container border border-error/40 font-label text-label-sm',
+          dotClass: 'w-2 h-2 rounded-full bg-error',
+          banner: { cls: 'flex items-center justify-between gap-3 px-4 py-3 rounded-md border bg-error-container/60 border-error/40 text-on-error-container', icon: 'error', msg: 'SUMO worker exited with code 1: Could not locate route file in base_4way.sumocfg.' },
+          metrics: ['00:00 / 60:00', '0', '0', '0.0 s', '0.0 km/h', '0 veh', '0 v/h']
+        }
+      };
+
+      function applyState(key) {
+        var s = states[key] || states.idle;
+        stateSelect.value = key;
+        badge.className = s.badgeClass;
+        dot.className = s.dotClass;
+        badgeText.textContent = s.text;
+
+        if (s.banner) {
+          banner.className = s.banner.cls;
+          bannerIcon.textContent = s.banner.icon;
+          bannerMsg.textContent = s.banner.msg;
+        } else {
+          banner.className = 'hidden';
+        }
+
+        mTime.textContent = s.metrics[0];
+        mTotal.textContent = s.metrics[1];
+        mActive.textContent = s.metrics[2];
+        mWait.textContent = s.metrics[3];
+        mSpeed.textContent = s.metrics[4];
+        mQueue.textContent = s.metrics[5];
+        mThroughput.textContent = s.metrics[6];
+      }
+
+      if (stateSelect) {
+        stateSelect.addEventListener('change', function () { applyState(stateSelect.value); });
+      }
+      document.getElementById('config-start-btn').addEventListener('click', function () { applyState('running'); });
+      document.querySelectorAll('.ctrl-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () { applyState(btn.dataset.action); });
+      });
+    })();
+  </script>
+
+
+</body></html>

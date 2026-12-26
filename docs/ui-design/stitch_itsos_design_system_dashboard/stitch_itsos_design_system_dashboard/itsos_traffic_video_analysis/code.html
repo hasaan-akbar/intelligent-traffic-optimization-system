@@ -1,0 +1,590 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Traffic Video Analysis — ITSOS</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#B4C5FF',
+        'on-primary': '#002A78',
+        'primary-container': '#2563EB',
+        'on-primary-container': '#FFFFFF',
+        'secondary': '#A3ABC4',
+        'on-secondary': '#131B2E',
+        'secondary-container': '#222A3D',
+        'on-secondary-container': '#DAE2FD',
+        'success': '#34D399',
+        'on-success': '#022C22',
+        'success-container': '#064E3B',
+        'on-success-container': '#A7F3D0',
+        'warning': '#FBBF24',
+        'on-warning': '#451A03',
+        'warning-container': '#78350F',
+        'on-warning-container': '#FDE68A',
+        'error': '#F87171',
+        'on-error': '#450A0A',
+        'error-container': '#7F1D1D',
+        'on-error-container': '#FECACA',
+        'background': '#0B1326',
+        'on-background': '#DAE2FD',
+        'surface': '#0B1326',
+        'surface-container-lowest': '#060E20',
+        'surface-container-low': '#131B2E',
+        'surface-container': '#171F33',
+        'surface-container-high': '#222A3D',
+        'surface-container-highest': '#2D3449',
+        'on-surface': '#DAE2FD',
+        'on-surface-variant': '#A3ABC4',
+        'outline': '#8D90A0',
+        'outline-variant': '#333C52',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '12px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-sm': ['16px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['11px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+
+  <div class="min-h-[1024px] flex bg-surface text-on-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Persistent Left Sidebar (Verbatim Shell) -->
+    <aside id="app-sidebar" aria-label="Primary Navigation" class="hidden lg:flex lg:flex-col lg:w-64 lg:shrink-0 min-h-[1024px] bg-surface-container-lowest border-r border-outline-variant" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="h-16 px-5 flex items-center gap-3 border-b border-outline-variant shrink-0">
+        <div class="w-9 h-9 rounded bg-primary-container text-on-primary-container flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined text-[20px]">traffic</span>
+        </div>
+        <div class="flex flex-col min-w-0">
+          <span class="font-headline text-headline-sm text-on-surface tracking-tight" data-design-text-token="headline-sm">ITSOS</span>
+          <span class="font-label text-label-sm text-on-surface-variant truncate" data-design-text-token="label-sm">Signal Optimization</span>
+        </div>
+      </div>
+
+      <nav class="flex-1 px-3 py-4 flex flex-col gap-1 overflow-y-auto">
+        <a href="../dashboard/Dashboard.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high font-label text-label-lg transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">dashboard</span>
+          <span data-design-text-token="label-lg">Dashboard</span>
+        </a>
+        <a href="../intersections/Intersections.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high font-label text-label-lg transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">hub</span>
+          <span data-design-text-token="label-lg">Intersections</span>
+        </a>
+        <a href="../simulations/Simulations.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high font-label text-label-lg transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">directions_car</span>
+          <span data-design-text-token="label-lg">Simulations</span>
+        </a>
+        <a href="#video-analysis" aria-current="page" class="flex items-center gap-3 px-3 py-2.5 rounded bg-primary-container text-on-primary-container font-label text-label-lg transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">videocam</span>
+          <span data-design-text-token="label-lg">Video Analysis</span>
+        </a>
+        <a href="#ga-optimization" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high font-label text-label-lg transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">genetics</span>
+          <span data-design-text-token="label-lg">GA Optimization</span>
+        </a>
+        <a href="#rl-training" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high font-label text-label-lg transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">neurology</span>
+          <span data-design-text-token="label-lg">RL Training</span>
+        </a>
+        <a href="#experiments" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high font-label text-label-lg transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">science</span>
+          <span data-design-text-token="label-lg">Experiments</span>
+        </a>
+        <a href="#comparison" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high font-label text-label-lg transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">compare_arrows</span>
+          <span data-design-text-token="label-lg">Comparison</span>
+        </a>
+        <a href="../reports/Reports.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high font-label text-label-lg transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">assessment</span>
+          <span data-design-text-token="label-lg">Reports</span>
+        </a>
+        <a href="../settings/Settings.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high font-label text-label-lg transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">settings</span>
+          <span data-design-text-token="label-lg">Settings</span>
+        </a>
+      </nav>
+
+      <div class="p-3 border-t border-outline-variant shrink-0">
+        <a href="../login/Login.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:text-error hover:bg-error-container/30 font-label text-label-lg transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">logout</span>
+          <span data-design-text-token="label-lg">Logout</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Mobile/Tablet Navigation Drawer -->
+    <dialog id="mobile-nav-drawer" data-component-id="modal-drawer" data-component-type="modal" data-component-variant="drawer" aria-labelledby="mobile-nav-title" class="m-0 h-full max-h-none w-72 bg-surface-container-lowest text-on-surface border-r border-outline-variant p-0 backdrop:bg-surface/80">
+      <header class="h-16 px-4 border-b border-outline-variant flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded bg-primary-container text-on-primary-container flex items-center justify-center">
+            <span class="material-symbols-outlined text-[18px]">traffic</span>
+          </div>
+          <h2 id="mobile-nav-title" class="font-headline text-headline-sm text-on-surface">ITSOS</h2>
+        </div>
+        <button type="button" id="close-drawer-btn" aria-label="Close navigation" class="inline-flex items-center justify-center w-8 h-8 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high">
+          <span class="material-symbols-outlined text-[20px]">close</span>
+        </button>
+      </header>
+      <nav class="p-3 flex flex-col gap-1">
+        <a href="../dashboard/Dashboard.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:bg-surface-container-high font-label text-label-lg"><span class="material-symbols-outlined text-[20px]">dashboard</span><span>Dashboard</span></a>
+        <a href="../intersections/Intersections.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:bg-surface-container-high font-label text-label-lg"><span class="material-symbols-outlined text-[20px]">hub</span><span>Intersections</span></a>
+        <a href="../simulations/Simulations.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:bg-surface-container-high font-label text-label-lg"><span class="material-symbols-outlined text-[20px]">directions_car</span><span>Simulations</span></a>
+        <a href="#video-analysis" class="flex items-center gap-3 px-3 py-2.5 rounded bg-primary-container text-on-primary-container font-label text-label-lg"><span class="material-symbols-outlined text-[20px]">videocam</span><span>Video Analysis</span></a>
+        <a href="#ga-optimization" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:bg-surface-container-high font-label text-label-lg"><span class="material-symbols-outlined text-[20px]">genetics</span><span>GA Optimization</span></a>
+        <a href="#rl-training" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:bg-surface-container-high font-label text-label-lg"><span class="material-symbols-outlined text-[20px]">neurology</span><span>RL Training</span></a>
+        <a href="#experiments" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:bg-surface-container-high font-label text-label-lg"><span class="material-symbols-outlined text-[20px]">science</span><span>Experiments</span></a>
+        <a href="#comparison" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:bg-surface-container-high font-label text-label-lg"><span class="material-symbols-outlined text-[20px]">compare_arrows</span><span>Comparison</span></a>
+        <a href="../reports/Reports.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:bg-surface-container-high font-label text-label-lg"><span class="material-symbols-outlined text-[20px]">assessment</span><span>Reports</span></a>
+        <a href="../settings/Settings.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:bg-surface-container-high font-label text-label-lg"><span class="material-symbols-outlined text-[20px]">settings</span><span>Settings</span></a>
+        <div class="my-2 border-t border-outline-variant"></div>
+        <a href="../login/Login.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:text-error font-label text-label-lg"><span class="material-symbols-outlined text-[20px]">logout</span><span>Logout</span></a>
+      </nav>
+    </dialog>
+
+    <!-- Main Workspace Column -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <!-- Top Navigation Bar -->
+      <header class="sticky top-0 z-20 h-16 px-4 lg:px-6 bg-surface-container-low border-b border-outline-variant flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3 min-w-0">
+          <button type="button" id="open-drawer-btn" aria-label="Open navigation menu" class="lg:hidden inline-flex items-center justify-center w-9 h-9 rounded bg-surface-container text-on-surface-variant border border-outline-variant hover:text-on-surface hover:bg-surface-container-high">
+            <span class="material-symbols-outlined text-[20px]">menu</span>
+          </button>
+          <div class="flex flex-col min-w-0">
+            <nav aria-label="Breadcrumb" class="flex items-center gap-1.5 text-on-surface-variant">
+              <span class="font-label text-label-sm">ITSOS</span>
+              <span class="font-label text-label-sm text-outline" aria-hidden="true">/</span>
+              <span class="font-label text-label-sm text-primary">Video Analysis</span>
+            </nav>
+            <span class="font-headline text-headline-sm text-on-surface truncate">Traffic Video Analysis</span>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <div class="hidden md:block relative w-64">
+            <span aria-hidden="true" class="material-symbols-outlined text-[18px] text-on-surface-variant absolute left-3 top-1/2 -translate-y-1/2">search</span>
+            <input type="search" placeholder="Search videos or runs…" aria-label="Search videos or runs" class="w-full pl-9 pr-3 py-1.5 rounded bg-surface-container border border-outline-variant text-body-sm text-on-surface placeholder:text-outline focus:border-primary focus:ring-1 focus:ring-primary">
+          </div>
+          <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="System notifications" class="relative inline-flex items-center justify-center w-9 h-9 rounded bg-surface-container text-on-surface-variant border border-outline-variant hover:text-on-surface hover:bg-surface-container-high">
+            <span class="material-symbols-outlined text-[20px]">notifications</span>
+            <span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-warning" aria-hidden="true"></span>
+          </button>
+          <button type="button" class="flex items-center gap-2.5 pl-2 pr-3 py-1.5 rounded bg-surface-container border border-outline-variant hover:bg-surface-container-high">
+            <span class="w-7 h-7 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center font-label text-label-sm">ER</span>
+            <div class="hidden sm:flex flex-col items-start text-left">
+              <span class="font-label text-label-md text-on-surface leading-none">Dr. E. Rostova</span>
+              <span class="font-body text-body-sm text-on-surface-variant leading-none mt-0.5">Traffic Lead</span>
+            </div>
+            <span class="material-symbols-outlined text-[16px] text-on-surface-variant hidden sm:inline-block" aria-hidden="true">expand_more</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Main Content -->
+      <main class="flex-1 p-4 lg:p-6 flex flex-col gap-6 max-w-[1440px] w-full mx-auto">
+        <!-- Page Header & Section 6 Actions -->
+        <section class="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
+          <div class="flex flex-col gap-1">
+            <div class="flex flex-wrap items-center gap-2.5">
+              <h1 class="font-headline text-headline-lg text-on-surface" data-design-text-token="headline-lg">Traffic Video Analysis</h1>
+              <span class="px-2 py-0.5 rounded-sm bg-warning-container text-on-warning-container font-label text-label-sm">Illustrative CV preview</span>
+            </div>
+            <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">
+              Analyze traffic videos and extract vehicle movement information. Detections shown below are illustrative sample overlays.
+            </p>
+          </div>
+
+          <!-- SECTION 6: ACTIONS -->
+          <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+            <button type="button" id="start-analysis-btn" class="inline-flex items-center gap-1.5 px-4 py-2 rounded bg-primary-container text-on-primary-container hover:bg-primary hover:text-on-primary font-label text-label-md transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">play_arrow</span>
+              <span>Start Analysis</span>
+            </button>
+            <button type="button" id="cancel-analysis-btn" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded bg-error-container text-on-error-container hover:bg-error hover:text-on-error font-label text-label-md transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">cancel</span>
+              <span>Cancel Analysis</span>
+            </button>
+            <button type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded bg-surface-container-high text-on-surface border border-outline-variant hover:bg-surface-container-highest font-label text-label-md transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">analytics</span>
+              <span>View Results</span>
+            </button>
+            <button type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded bg-surface-container-high text-on-surface border border-outline-variant hover:bg-surface-container-highest font-label text-label-md transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">download</span>
+              <span>Export Results</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- SECTION 1 (Upload) + SECTION 2 & 3 (Video Preview & CV Detection Visualization) -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <!-- SECTION 1: VIDEO UPLOAD -->
+          <aside aria-label="Video Upload" class="lg:col-span-4 bg-surface-container border border-outline-variant rounded-md p-5 flex flex-col gap-4">
+            <header class="border-b border-outline-variant pb-3 flex items-center justify-between gap-2">
+              <h2 class="font-headline text-headline-sm text-on-surface">Upload Traffic Video</h2>
+              <span class="font-mono text-mono-sm text-outline">CV Pipeline</span>
+            </header>
+
+            <!-- Drag-and-drop Upload Area -->
+            <div class="rounded-md border-2 border-dashed border-outline-variant bg-surface-container-low p-6 flex flex-col items-center text-center gap-3 hover:border-primary transition-colors duration-state-change">
+              <span class="inline-flex items-center justify-center w-11 h-11 rounded-full bg-surface-container-high text-primary border border-outline-variant">
+                <span class="material-symbols-outlined text-[22px]">cloud_upload</span>
+              </span>
+              <div class="flex flex-col gap-1">
+                <span class="font-label text-label-lg text-on-surface">Drop traffic video here</span>
+                <span class="font-body text-body-sm text-on-surface-variant">MP4, AVI, MOV, MKV · Max 500 MB (placeholder)</span>
+              </div>
+              <label class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded bg-surface-container-high text-on-surface border border-outline-variant hover:bg-surface-container-highest font-label text-label-md cursor-pointer">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">folder_open</span>
+                <span>Browse Files</span>
+                <input type="file" accept="video/*" class="sr-only">
+              </label>
+            </div>
+
+            <!-- Selected Video File & Upload Progress -->
+            <div class="p-3.5 rounded bg-surface-container-low border border-outline-variant flex flex-col gap-2.5">
+              <div class="flex items-start justify-between gap-2">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <span class="material-symbols-outlined text-[20px] text-primary shrink-0">movie</span>
+                  <div class="flex flex-col min-w-0">
+                    <span class="font-mono text-mono-sm text-on-surface truncate">INT-001_north_cam.mp4</span>
+                    <span class="font-mono text-mono-sm text-outline tabular-nums">142.8 MB · 1920x1080 · 30 fps</span>
+                  </div>
+                </div>
+                <span class="px-2 py-0.5 rounded-sm bg-success-container text-on-success-container font-label text-label-sm shrink-0">Ready</span>
+              </div>
+
+              <div class="flex flex-col gap-1">
+                <div class="w-full h-1.5 rounded-full bg-surface-container-highest overflow-hidden">
+                  <div class="h-full w-full bg-success rounded-full"></div>
+                </div>
+                <div class="flex items-center justify-between font-mono text-mono-sm text-on-surface-variant tabular-nums">
+                  <span>Upload complete</span>
+                  <span>100%</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Supported Classes Legend -->
+            <div class="flex flex-col gap-2 pt-1">
+              <span class="font-label text-label-sm text-on-surface-variant">Bounding Box Classes</span>
+              <div class="flex flex-wrap gap-2 font-label text-label-sm">
+                <span class="px-2 py-0.5 rounded-sm bg-primary-container/30 text-primary border border-primary/40">Car</span>
+                <span class="px-2 py-0.5 rounded-sm bg-warning-container text-on-warning-container">Motorcycle</span>
+                <span class="px-2 py-0.5 rounded-sm bg-success-container text-on-success-container">Bus</span>
+                <span class="px-2 py-0.5 rounded-sm bg-error-container text-on-error-container">Truck</span>
+                <span class="px-2 py-0.5 rounded-sm bg-surface-container-high text-on-surface-variant border border-outline-variant">Other / Van</span>
+              </div>
+            </div>
+          </aside>
+
+          <!-- SECTION 2 & 3: VIDEO PREVIEW + DETECTION VISUALIZATION -->
+          <div class="lg:col-span-8 bg-surface-container border border-outline-variant rounded-md overflow-hidden flex flex-col">
+            <header class="px-5 py-3.5 border-b border-outline-variant bg-surface-container-low flex flex-wrap items-center justify-between gap-3">
+              <div class="flex items-center gap-2.5">
+                <span class="material-symbols-outlined text-[20px] text-primary" aria-hidden="true">smart_display</span>
+                <h2 class="font-headline text-headline-sm text-on-surface">Video Preview &amp; Detection Overlay</h2>
+              </div>
+              <div class="inline-flex rounded bg-surface-container border border-outline-variant p-0.5" role="group" aria-label="View mode">
+                <button type="button" id="mode-detection" class="px-2.5 py-1 rounded-sm font-label text-label-sm bg-primary-container text-on-primary-container">Detection Overlay</button>
+                <button type="button" id="mode-raw" class="px-2.5 py-1 rounded-sm font-label text-label-sm text-on-surface-variant hover:text-on-surface">Raw Video</button>
+              </div>
+            </header>
+
+            <!-- Video Frame + Bounding Boxes -->
+            <div class="relative bg-surface-container-lowest w-full aspect-video overflow-hidden">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrBwZxRvvZGHWAePI3q9DI0arxWQ4RP2OevoaQfa0884af4_tERgK2wRn3sHnloe_RDjLqZqWH66uS8pb73T2JECr0Ej7yA9IqRQyrsVhw13aIzi0LrHEVOg4HprmkPxWHj121ZJfQYVsNQILRKuHrrwFp4thcHXimXByAJqek3TcZXfb3jnlsfGcILws6VlzoaJOTXP3Z-fR7sdTp5mtTlH5jfRWKa35VpkU75NxSx3nKwc8CJkNYmJPtjgcQwD" alt="High-angle intersection traffic camera frame with illustrative computer vision bounding boxes" class="w-full h-full object-cover">
+
+              <!-- Illustrative CV Bounding Boxes Overlay -->
+              <div id="cv-overlay-layer" class="absolute inset-0 pointer-events-none">
+                <!-- Car #14 -->
+                <div class="absolute left-[22%] top-[44%] w-[11%] h-[13%] border-2 border-primary-container">
+                  <span class="absolute -top-5 left-0 px-1.5 py-0.5 bg-primary-container text-on-primary-container font-mono text-mono-sm whitespace-nowrap">Car #14</span>
+                </div>
+                <!-- Bus #03 -->
+                <div class="absolute left-[46%] top-[30%] w-[16%] h-[22%] border-2 border-success">
+                  <span class="absolute -top-5 left-0 px-1.5 py-0.5 bg-success text-on-success font-mono text-mono-sm whitespace-nowrap">Bus #03</span>
+                </div>
+                <!-- Truck #21 -->
+                <div class="absolute left-[64%] top-[54%] w-[14%] h-[18%] border-2 border-error">
+                  <span class="absolute -top-5 left-0 px-1.5 py-0.5 bg-error text-on-error font-mono text-mono-sm whitespace-nowrap">Truck #21</span>
+                </div>
+                <!-- Motorcycle #08 -->
+                <div class="absolute left-[36%] top-[64%] w-[6%] h-[9%] border-2 border-warning">
+                  <span class="absolute -top-5 left-0 px-1.5 py-0.5 bg-warning text-on-warning font-mono text-mono-sm whitespace-nowrap">Moto #08</span>
+                </div>
+                <!-- Other / Van #19 -->
+                <div class="absolute left-[14%] top-[68%] w-[10%] h-[12%] border-2 border-primary">
+                  <span class="absolute -top-5 left-0 px-1.5 py-0.5 bg-primary text-on-primary font-mono text-mono-sm whitespace-nowrap">Van #19</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Video Playback Controls -->
+            <footer class="px-5 py-3 bg-surface-container-low border-t border-outline-variant flex items-center gap-4">
+              <button type="button" id="play-pause-btn" aria-label="Play or pause video" class="inline-flex items-center justify-center w-9 h-9 rounded bg-primary-container text-on-primary-container hover:bg-primary hover:text-on-primary shrink-0">
+                <span id="play-pause-icon" class="material-symbols-outlined text-[20px]">play_arrow</span>
+              </button>
+
+              <span class="font-mono text-mono-sm text-on-surface tabular-nums shrink-0">00:42</span>
+
+              <div class="flex-1 flex items-center">
+                <input type="range" min="0" max="195" value="42" aria-label="Video timeline" class="w-full h-1.5 rounded-full bg-surface-container-highest accent-primary-container cursor-pointer">
+              </div>
+
+              <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums shrink-0">03:15</span>
+
+              <button type="button" aria-label="Toggle fullscreen" class="inline-flex items-center justify-center w-9 h-9 rounded bg-surface-container text-on-surface-variant border border-outline-variant hover:text-on-surface hover:bg-surface-container-high shrink-0">
+                <span class="material-symbols-outlined text-[18px]">fullscreen</span>
+              </button>
+            </footer>
+          </div>
+        </section>
+
+        <!-- SECTION 4: ANALYSIS METRICS (6 Cards) -->
+        <section aria-label="Detection Analysis Metrics" class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-4">
+          <article class="bg-surface-container border border-outline-variant rounded-md p-4 flex flex-col gap-1">
+            <span class="font-label text-label-sm text-on-surface-variant">Total Detected</span>
+            <span class="font-headline text-headline-md text-on-surface tabular-nums">148</span>
+            <span class="font-body text-body-sm text-outline">Illustrative count</span>
+          </article>
+          <article class="bg-surface-container border border-outline-variant rounded-md p-4 flex flex-col gap-1">
+            <span class="font-label text-label-sm text-primary">Cars</span>
+            <span class="font-headline text-headline-md text-on-surface tabular-nums">104</span>
+            <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums">70.3%</span>
+          </article>
+          <article class="bg-surface-container border border-outline-variant rounded-md p-4 flex flex-col gap-1">
+            <span class="font-label text-label-sm text-warning">Motorcycles</span>
+            <span class="font-headline text-headline-md text-on-surface tabular-nums">18</span>
+            <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums">12.2%</span>
+          </article>
+          <article class="bg-surface-container border border-outline-variant rounded-md p-4 flex flex-col gap-1">
+            <span class="font-label text-label-sm text-success">Buses</span>
+            <span class="font-headline text-headline-md text-on-surface tabular-nums">9</span>
+            <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums">6.1%</span>
+          </article>
+          <article class="bg-surface-container border border-outline-variant rounded-md p-4 flex flex-col gap-1">
+            <span class="font-label text-label-sm text-error">Trucks</span>
+            <span class="font-headline text-headline-md text-on-surface tabular-nums">17</span>
+            <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums">11.5%</span>
+          </article>
+          <article class="bg-surface-container border border-outline-variant rounded-md p-4 flex flex-col gap-1">
+            <span class="font-label text-label-sm text-on-surface-variant">Est. Density</span>
+            <span class="font-headline text-headline-md text-warning tabular-nums">Moderate</span>
+            <span class="font-mono text-mono-sm text-outline tabular-nums">38 veh/km</span>
+          </article>
+        </section>
+
+        <!-- SECTION 5: TRAFFIC ANALYSIS CHARTS & MOVEMENT SUMMARY -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+          <!-- Vehicle Count Over Time & Density Timeline -->
+          <article class="lg:col-span-7 bg-surface-container border border-outline-variant rounded-md p-5 flex flex-col gap-4">
+            <header class="flex items-center justify-between gap-2 border-b border-outline-variant pb-3">
+              <div>
+                <h2 class="font-headline text-headline-sm text-on-surface">Vehicle Count &amp; Density Timeline</h2>
+                <p class="font-body text-body-sm text-on-surface-variant">Detections per 15-second bin (Illustrative sample)</p>
+              </div>
+              <span class="px-2 py-0.5 rounded-sm bg-surface-container-high text-on-surface-variant font-label text-label-sm">Sample</span>
+            </header>
+            <div class="bg-surface-container-low border border-outline-variant rounded p-4">
+              <svg viewBox="0 0 500 130" class="w-full h-36" role="img" aria-label="Vehicle count over time chart">
+                <line x1="25" y1="20" x2="485" y2="20" stroke="#333C52" stroke-dasharray="4 4"></line>
+                <line x1="25" y1="60" x2="485" y2="60" stroke="#333C52" stroke-dasharray="4 4"></line>
+                <line x1="25" y1="100" x2="485" y2="100" stroke="#434655"></line>
+                <polyline fill="none" stroke="#2563EB" stroke-width="2.5" points="25,88 90,72 155,54 220,42 285,58 350,36 415,48 485,62"></polyline>
+                <polyline fill="none" stroke="#FBBF24" stroke-width="2" stroke-dasharray="4 3" points="25,92 90,82 155,70 220,62 285,74 350,56 415,66 485,76"></polyline>
+              </svg>
+              <div class="flex justify-between font-mono text-mono-sm text-outline pt-1">
+                <span>00:00</span><span>01:00</span><span>02:00</span><span>03:15</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- Class Distribution & Movement Summary -->
+          <article class="lg:col-span-5 bg-surface-container border border-outline-variant rounded-md p-5 flex flex-col justify-between gap-4">
+            <header class="border-b border-outline-variant pb-3">
+              <h2 class="font-headline text-headline-sm text-on-surface">Class Distribution &amp; Movement</h2>
+              <p class="font-body text-body-sm text-on-surface-variant">Estimated directional flow summary</p>
+            </header>
+
+            <div class="flex flex-col gap-2.5">
+              <div class="flex items-center gap-3">
+                <span class="w-20 font-body text-body-sm text-on-surface-variant">Cars</span>
+                <div class="flex-1 h-4 rounded-sm bg-surface-container-low overflow-hidden"><div class="h-full w-[70%] bg-primary-container"></div></div>
+                <span class="w-10 text-right font-mono text-mono-sm text-on-surface tabular-nums">104</span>
+              </div>
+              <div class="flex items-center gap-3">
+                <span class="w-20 font-body text-body-sm text-on-surface-variant">Moto</span>
+                <div class="flex-1 h-4 rounded-sm bg-surface-container-low overflow-hidden"><div class="h-full w-[12%] bg-warning"></div></div>
+                <span class="w-10 text-right font-mono text-mono-sm text-on-surface tabular-nums">18</span>
+              </div>
+              <div class="flex items-center gap-3">
+                <span class="w-20 font-body text-body-sm text-on-surface-variant">Trucks</span>
+                <div class="flex-1 h-4 rounded-sm bg-surface-container-low overflow-hidden"><div class="h-full w-[11%] bg-error"></div></div>
+                <span class="w-10 text-right font-mono text-mono-sm text-on-surface tabular-nums">17</span>
+              </div>
+              <div class="flex items-center gap-3">
+                <span class="w-20 font-body text-body-sm text-on-surface-variant">Buses</span>
+                <div class="flex-1 h-4 rounded-sm bg-surface-container-low overflow-hidden"><div class="h-full w-[6%] bg-success"></div></div>
+                <span class="w-10 text-right font-mono text-mono-sm text-on-surface tabular-nums">9</span>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2 pt-3 border-t border-outline-variant font-mono text-mono-sm">
+              <div class="p-2.5 rounded bg-surface-container-low border border-outline-variant">
+                <span class="text-outline block">N/S Through</span>
+                <span class="text-on-surface tabular-nums">86 veh (58%)</span>
+              </div>
+              <div class="p-2.5 rounded bg-surface-container-low border border-outline-variant">
+                <span class="text-outline block">E/W &amp; Turns</span>
+                <span class="text-on-surface tabular-nums">62 veh (42%)</span>
+              </div>
+            </div>
+          </article>
+        </section>
+
+        <!-- SECTION 7: ANALYSIS HISTORY TABLE -->
+        <section aria-label="Video Analysis History" class="bg-surface-container border border-outline-variant rounded-md overflow-hidden">
+          <header class="px-5 py-4 border-b border-outline-variant bg-surface-container-low flex items-center justify-between gap-2">
+            <h2 class="font-headline text-headline-sm text-on-surface">Analysis History</h2>
+            <span class="font-label text-label-sm text-outline">Illustrative records</span>
+          </header>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead class="bg-surface-container-low border-b border-outline-variant">
+                <tr>
+                  <th scope="col" class="px-4 py-3 font-label text-label-md text-on-surface-variant">Video Name</th>
+                  <th scope="col" class="px-4 py-3 font-label text-label-md text-on-surface-variant">Upload Date</th>
+                  <th scope="col" class="px-4 py-3 font-label text-label-md text-on-surface-variant">Duration</th>
+                  <th scope="col" class="px-4 py-3 font-label text-label-md text-on-surface-variant">Status</th>
+                  <th scope="col" class="px-4 py-3 font-label text-label-md text-on-surface-variant">Detected Vehicles</th>
+                  <th scope="col" class="px-4 py-3 font-label text-label-md text-on-surface-variant text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-outline-variant">
+                <tr class="hover:bg-surface-container-high">
+                  <td class="px-4 py-3 font-mono text-mono-sm text-primary">INT-001_north_cam.mp4</td>
+                  <td class="px-4 py-3 font-mono text-mono-sm text-on-surface-variant tabular-nums">2026-11-25</td>
+                  <td class="px-4 py-3 font-mono text-mono-sm text-on-surface tabular-nums">03:15</td>
+                  <td class="px-4 py-3"><span class="px-2 py-0.5 rounded-sm bg-success-container text-on-success-container font-label text-label-sm">Completed (Sample)</span></td>
+                  <td class="px-4 py-3 font-mono text-mono-sm text-on-surface tabular-nums">148</td>
+                  <td class="px-4 py-3 text-right">
+                    <a href="#results" class="font-label text-label-md text-primary hover:underline">View Results</a>
+                  </td>
+                </tr>
+                <tr class="hover:bg-surface-container-high">
+                  <td class="px-4 py-3 font-mono text-mono-sm text-primary">corridor_west_am_02.mp4</td>
+                  <td class="px-4 py-3 font-mono text-mono-sm text-on-surface-variant tabular-nums">2026-11-24</td>
+                  <td class="px-4 py-3 font-mono text-mono-sm text-on-surface tabular-nums">05:40</td>
+                  <td class="px-4 py-3"><span class="px-2 py-0.5 rounded-sm bg-success-container text-on-success-container font-label text-label-sm">Completed (Sample)</span></td>
+                  <td class="px-4 py-3 font-mono text-mono-sm text-on-surface tabular-nums">312</td>
+                  <td class="px-4 py-3 text-right">
+                    <a href="#results-2" class="font-label text-label-md text-primary hover:underline">View Results</a>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var drawer = document.getElementById('mobile-nav-drawer');
+      var openBtn = document.getElementById('open-drawer-btn');
+      var closeBtn = document.getElementById('close-drawer-btn');
+      if (drawer && openBtn && closeBtn) {
+        openBtn.addEventListener('click', function () { drawer.showModal(); });
+        closeBtn.addEventListener('click', function () { drawer.close(); });
+        drawer.addEventListener('click', function (e) { if (e.target === drawer) drawer.close(); });
+      }
+
+      var modeDet = document.getElementById('mode-detection');
+      var modeRaw = document.getElementById('mode-raw');
+      var overlay = document.getElementById('cv-overlay-layer');
+      if (modeDet && modeRaw && overlay) {
+        modeDet.addEventListener('click', function () {
+          overlay.classList.remove('hidden');
+          modeDet.className = 'px-2.5 py-1 rounded-sm font-label text-label-sm bg-primary-container text-on-primary-container';
+          modeRaw.className = 'px-2.5 py-1 rounded-sm font-label text-label-sm text-on-surface-variant hover:text-on-surface';
+        });
+        modeRaw.addEventListener('click', function () {
+          overlay.classList.add('hidden');
+          modeRaw.className = 'px-2.5 py-1 rounded-sm font-label text-label-sm bg-primary-container text-on-primary-container';
+          modeDet.className = 'px-2.5 py-1 rounded-sm font-label text-label-sm text-on-surface-variant hover:text-on-surface';
+        });
+      }
+
+      var playBtn = document.getElementById('play-pause-btn');
+      var playIcon = document.getElementById('play-pause-icon');
+      if (playBtn && playIcon) {
+        playBtn.addEventListener('click', function () {
+          playIcon.textContent = playIcon.textContent === 'play_arrow' ? 'pause' : 'play_arrow';
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>

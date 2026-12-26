@@ -1,0 +1,525 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Controller Comparison — ITSOS</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#B4C5FF',
+        'on-primary': '#002A78',
+        'primary-container': '#2563EB',
+        'on-primary-container': '#FFFFFF',
+        'secondary': '#A3ABC4',
+        'on-secondary': '#131B2E',
+        'secondary-container': '#222A3D',
+        'on-secondary-container': '#DAE2FD',
+        'success': '#34D399',
+        'on-success': '#022C22',
+        'success-container': '#064E3B',
+        'on-success-container': '#A7F3D0',
+        'warning': '#FBBF24',
+        'on-warning': '#451A03',
+        'warning-container': '#78350F',
+        'on-warning-container': '#FDE68A',
+        'error': '#F87171',
+        'on-error': '#450A0A',
+        'error-container': '#7F1D1D',
+        'on-error-container': '#FECACA',
+        'background': '#0B1326',
+        'on-background': '#DAE2FD',
+        'surface': '#0B1326',
+        'surface-container-lowest': '#060E20',
+        'surface-container-low': '#131B2E',
+        'surface-container': '#171F33',
+        'surface-container-high': '#222A3D',
+        'surface-container-highest': '#2D3449',
+        'on-surface': '#DAE2FD',
+        'on-surface-variant': '#A3ABC4',
+        'outline': '#8D90A0',
+        'outline-variant': '#333C52',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '12px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-sm': ['16px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['11px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+
+  <div class="min-h-[1024px] flex bg-surface text-on-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Persistent Left Sidebar (Verbatim Shell) -->
+    <aside id="app-sidebar" aria-label="Primary Navigation" class="hidden lg:flex lg:flex-col lg:w-64 lg:shrink-0 min-h-[1024px] bg-surface-container-lowest border-r border-outline-variant" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="h-16 px-5 flex items-center gap-3 border-b border-outline-variant shrink-0">
+        <div class="w-9 h-9 rounded bg-primary-container text-on-primary-container flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined text-[20px]">traffic</span>
+        </div>
+        <div class="flex flex-col min-w-0">
+          <span class="font-headline text-headline-sm text-on-surface tracking-tight" data-design-text-token="headline-sm">ITSOS</span>
+          <span class="font-label text-label-sm text-on-surface-variant truncate" data-design-text-token="label-sm">Signal Optimization</span>
+        </div>
+      </div>
+
+      <nav class="flex-1 px-3 py-4 flex flex-col gap-1 overflow-y-auto">
+        <a href="../dashboard/Dashboard.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high font-label text-label-lg transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">dashboard</span>
+          <span data-design-text-token="label-lg">Dashboard</span>
+        </a>
+        <a href="../intersections/Intersections.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high font-label text-label-lg transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">hub</span>
+          <span data-design-text-token="label-lg">Intersections</span>
+        </a>
+        <a href="../simulations/Simulations.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high font-label text-label-lg transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">directions_car</span>
+          <span data-design-text-token="label-lg">Simulations</span>
+        </a>
+        <a href="../video-analysis/VideoAnalysis.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high font-label text-label-lg transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">videocam</span>
+          <span data-design-text-token="label-lg">Video Analysis</span>
+        </a>
+        <a href="../ga-optimization/GAOptimization.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high font-label text-label-lg transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">genetics</span>
+          <span data-design-text-token="label-lg">GA Optimization</span>
+        </a>
+        <a href="../rl-training/RLTraining.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high font-label text-label-lg transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">neurology</span>
+          <span data-design-text-token="label-lg">RL Training</span>
+        </a>
+        <a href="../experiments/Experiments.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high font-label text-label-lg transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">science</span>
+          <span data-design-text-token="label-lg">Experiments</span>
+        </a>
+        <a href="#comparison" aria-current="page" class="flex items-center gap-3 px-3 py-2.5 rounded bg-primary-container text-on-primary-container font-label text-label-lg transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">compare_arrows</span>
+          <span data-design-text-token="label-lg">Comparison</span>
+        </a>
+        <a href="../reports/Reports.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high font-label text-label-lg transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">assessment</span>
+          <span data-design-text-token="label-lg">Reports</span>
+        </a>
+        <a href="../settings/Settings.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high font-label text-label-lg transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">settings</span>
+          <span data-design-text-token="label-lg">Settings</span>
+        </a>
+      </nav>
+
+      <div class="p-3 border-t border-outline-variant shrink-0">
+        <a href="../login/Login.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:text-error hover:bg-error-container/30 font-label text-label-lg transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">logout</span>
+          <span data-design-text-token="label-lg">Logout</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Mobile/Tablet Navigation Drawer -->
+    <dialog id="mobile-nav-drawer" data-component-id="modal-drawer" data-component-type="modal" data-component-variant="drawer" aria-labelledby="mobile-nav-title" class="m-0 h-full max-h-none w-72 bg-surface-container-lowest text-on-surface border-r border-outline-variant p-0 backdrop:bg-surface/80">
+      <header class="h-16 px-4 border-b border-outline-variant flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded bg-primary-container text-on-primary-container flex items-center justify-center">
+            <span class="material-symbols-outlined text-[18px]">traffic</span>
+          </div>
+          <h2 id="mobile-nav-title" class="font-headline text-headline-sm text-on-surface">ITSOS</h2>
+        </div>
+        <button type="button" id="close-drawer-btn" aria-label="Close navigation" class="inline-flex items-center justify-center w-8 h-8 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high">
+          <span class="material-symbols-outlined text-[20px]">close</span>
+        </button>
+      </header>
+      <nav class="p-3 flex flex-col gap-1">
+        <a href="../dashboard/Dashboard.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:bg-surface-container-high font-label text-label-lg"><span class="material-symbols-outlined text-[20px]">dashboard</span><span>Dashboard</span></a>
+        <a href="../intersections/Intersections.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:bg-surface-container-high font-label text-label-lg"><span class="material-symbols-outlined text-[20px]">hub</span><span>Intersections</span></a>
+        <a href="../simulations/Simulations.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:bg-surface-container-high font-label text-label-lg"><span class="material-symbols-outlined text-[20px]">directions_car</span><span>Simulations</span></a>
+        <a href="../video-analysis/VideoAnalysis.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:bg-surface-container-high font-label text-label-lg"><span class="material-symbols-outlined text-[20px]">videocam</span><span>Video Analysis</span></a>
+        <a href="../ga-optimization/GAOptimization.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:bg-surface-container-high font-label text-label-lg"><span class="material-symbols-outlined text-[20px]">genetics</span><span>GA Optimization</span></a>
+        <a href="../rl-training/RLTraining.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:bg-surface-container-high font-label text-label-lg"><span class="material-symbols-outlined text-[20px]">neurology</span><span>RL Training</span></a>
+        <a href="../experiments/Experiments.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:bg-surface-container-high font-label text-label-lg"><span class="material-symbols-outlined text-[20px]">science</span><span>Experiments</span></a>
+        <a href="#comparison" class="flex items-center gap-3 px-3 py-2.5 rounded bg-primary-container text-on-primary-container font-label text-label-lg"><span class="material-symbols-outlined text-[20px]">compare_arrows</span><span>Comparison</span></a>
+        <a href="../reports/Reports.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:bg-surface-container-high font-label text-label-lg"><span class="material-symbols-outlined text-[20px]">assessment</span><span>Reports</span></a>
+        <a href="../settings/Settings.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:bg-surface-container-high font-label text-label-lg"><span class="material-symbols-outlined text-[20px]">settings</span><span>Settings</span></a>
+        <div class="my-2 border-t border-outline-variant"></div>
+        <a href="../login/Login.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:text-error font-label text-label-lg"><span class="material-symbols-outlined text-[20px]">logout</span><span>Logout</span></a>
+      </nav>
+    </dialog>
+
+    <!-- Main Workspace Column -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <!-- Top Navigation Bar -->
+      <header class="sticky top-0 z-20 h-16 px-4 lg:px-6 bg-surface-container-low border-b border-outline-variant flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3 min-w-0">
+          <button type="button" id="open-drawer-btn" aria-label="Open navigation menu" class="lg:hidden inline-flex items-center justify-center w-9 h-9 rounded bg-surface-container text-on-surface-variant border border-outline-variant hover:text-on-surface hover:bg-surface-container-high">
+            <span class="material-symbols-outlined text-[20px]">menu</span>
+          </button>
+          <div class="flex flex-col min-w-0">
+            <nav aria-label="Breadcrumb" class="flex items-center gap-1.5 text-on-surface-variant">
+              <span class="font-label text-label-sm">ITSOS</span>
+              <span class="font-label text-label-sm text-outline" aria-hidden="true">/</span>
+              <span class="font-label text-label-sm text-primary">Comparison</span>
+            </nav>
+            <span class="font-headline text-headline-sm text-on-surface truncate">Controller Comparison</span>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <div class="hidden md:block relative w-64">
+            <span aria-hidden="true" class="material-symbols-outlined text-[18px] text-on-surface-variant absolute left-3 top-1/2 -translate-y-1/2">search</span>
+            <input type="search" placeholder="Search benchmarks…" aria-label="Search benchmarks" class="w-full pl-9 pr-3 py-1.5 rounded bg-surface-container border border-outline-variant text-body-sm text-on-surface placeholder:text-outline focus:border-primary focus:ring-1 focus:ring-primary">
+          </div>
+          <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="System notifications" class="relative inline-flex items-center justify-center w-9 h-9 rounded bg-surface-container text-on-surface-variant border border-outline-variant hover:text-on-surface hover:bg-surface-container-high">
+            <span class="material-symbols-outlined text-[20px]">notifications</span>
+            <span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-warning" aria-hidden="true"></span>
+          </button>
+          <button type="button" class="flex items-center gap-2.5 pl-2 pr-3 py-1.5 rounded bg-surface-container border border-outline-variant hover:bg-surface-container-high">
+            <span class="w-7 h-7 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center font-label text-label-sm">ER</span>
+            <div class="hidden sm:flex flex-col items-start text-left">
+              <span class="font-label text-label-md text-on-surface leading-none">Dr. E. Rostova</span>
+              <span class="font-body text-body-sm text-on-surface-variant leading-none mt-0.5">Traffic Lead</span>
+            </div>
+            <span class="material-symbols-outlined text-[16px] text-on-surface-variant hidden sm:inline-block" aria-hidden="true">expand_more</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Main Content -->
+      <main class="flex-1 p-4 lg:p-6 flex flex-col gap-6 max-w-[1440px] w-full mx-auto">
+        <!-- Page Header + Section 7 Export Actions -->
+        <section class="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
+          <div class="flex flex-col gap-1">
+            <h1 class="font-headline text-headline-lg text-on-surface" data-design-text-token="headline-lg">Controller Comparison</h1>
+            <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">
+              Evaluate and compare traffic optimization strategies under identical intersection, scenario, and seed conditions.
+            </p>
+          </div>
+
+          <!-- SECTION 7: EXPORT -->
+          <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+            <button type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded bg-surface-container-high text-on-surface border border-outline-variant hover:bg-surface-container-highest font-label text-label-md">
+              <span class="material-symbols-outlined text-[16px]">table_view</span><span>Export CSV</span>
+            </button>
+            <button type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded bg-surface-container-high text-on-surface border border-outline-variant hover:bg-surface-container-highest font-label text-label-md">
+              <span class="material-symbols-outlined text-[16px]">download</span><span>Download Report</span>
+            </button>
+            <button type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded bg-surface-container-high text-on-surface border border-outline-variant hover:bg-surface-container-highest font-label text-label-md">
+              <span class="material-symbols-outlined text-[16px]">print</span><span>Print Comparison</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- SECTION 1: COMPARISON CONFIGURATION -->
+        <section aria-label="Comparison Configuration" class="bg-surface-container border border-outline-variant rounded-md p-5 flex flex-col gap-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <label class="flex flex-col gap-1">
+              <span class="font-label text-label-sm text-on-surface-variant">Select Intersection</span>
+              <select class="w-full px-3 py-2 rounded bg-surface-container-low border border-outline-variant text-body-sm text-on-surface">
+                <option selected>INT-001 · Four-Way SUMO Network</option>
+              </select>
+            </label>
+            <label class="flex flex-col gap-1">
+              <span class="font-label text-label-sm text-on-surface-variant">Traffic Scenario</span>
+              <select class="w-full px-3 py-2 rounded bg-surface-container-low border border-outline-variant text-body-sm text-on-surface">
+                <option selected>Balanced 4-Way (3,600 s · Seed 42)</option>
+                <option>Morning Peak Corridor</option>
+              </select>
+            </label>
+            <label class="flex flex-col gap-1">
+              <span class="font-label text-label-sm text-on-surface-variant">Selected Experiments</span>
+              <select class="w-full px-3 py-2 rounded bg-surface-container-low border border-outline-variant font-mono text-mono-sm text-on-surface">
+                <option selected>EXP-206 · EXP-207 · EXP-208</option>
+              </select>
+            </label>
+            <div class="flex items-end">
+              <button type="button" class="w-full inline-flex items-center justify-center gap-2 px-4 py-2 rounded bg-primary-container text-on-primary-container hover:bg-primary hover:text-on-primary font-label text-label-lg">
+                <span class="material-symbols-outlined text-[18px]">compare_arrows</span><span>Compare</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-outline-variant">
+            <div class="flex flex-wrap items-center gap-4 text-body-sm">
+              <label class="inline-flex items-center gap-2"><input type="checkbox" checked class="rounded-sm bg-surface-container-low border-outline-variant text-warning"> <span class="text-warning font-label text-label-md">Fixed-Time</span></label>
+              <label class="inline-flex items-center gap-2"><input type="checkbox" checked class="rounded-sm bg-surface-container-low border-outline-variant text-primary-container"> <span class="text-primary font-label text-label-md">Genetic Algorithm</span></label>
+              <label class="inline-flex items-center gap-2"><input type="checkbox" checked class="rounded-sm bg-surface-container-low border-outline-variant text-success"> <span class="text-success font-label text-label-md">Reinforcement Learning</span></label>
+            </div>
+            <span class="font-mono text-mono-sm text-outline">Identical baseline: INT-001 · Seed 42 · Sample values</span>
+          </div>
+        </section>
+
+        <!-- SECTION 2: PERFORMANCE OVERVIEW (5 Cards) -->
+        <section aria-label="Performance Overview" class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-5 gap-4">
+          <article class="bg-surface-container border border-outline-variant rounded-md p-4 flex flex-col gap-1">
+            <span class="font-label text-label-sm text-on-surface-variant">Avg. Waiting Time</span>
+            <span class="font-headline text-headline-md text-success tabular-nums">21.2 s</span>
+            <span class="font-body text-body-sm text-outline">Strongest: RL (-32.5%)</span>
+          </article>
+          <article class="bg-surface-container border border-outline-variant rounded-md p-4 flex flex-col gap-1">
+            <span class="font-label text-label-sm text-on-surface-variant">Avg. Queue Length</span>
+            <span class="font-headline text-headline-md text-success tabular-nums">5.8 veh</span>
+            <span class="font-body text-body-sm text-outline">Strongest: RL (-38.9%)</span>
+          </article>
+          <article class="bg-surface-container border border-outline-variant rounded-md p-4 flex flex-col gap-1">
+            <span class="font-label text-label-sm text-on-surface-variant">Vehicle Throughput</span>
+            <span class="font-headline text-headline-md text-success tabular-nums">1,895 v/h</span>
+            <span class="font-body text-body-sm text-outline">Strongest: RL (+27.2%)</span>
+          </article>
+          <article class="bg-surface-container border border-outline-variant rounded-md p-4 flex flex-col gap-1">
+            <span class="font-label text-label-sm text-on-surface-variant">Avg. Travel Time</span>
+            <span class="font-headline text-headline-md text-primary tabular-nums">44.9 s</span>
+            <span class="font-body text-body-sm text-outline">Strongest: GA (-19.5%)</span>
+          </article>
+          <article class="bg-surface-container border border-outline-variant rounded-md p-4 flex flex-col gap-1">
+            <span class="font-label text-label-sm text-on-surface-variant">Avg. Vehicle Speed</span>
+            <span class="font-headline text-headline-md text-primary tabular-nums">39.4 km/h</span>
+            <span class="font-body text-body-sm text-outline">Strongest: GA (+26.3%)</span>
+          </article>
+        </section>
+
+        <!-- SECTION 3: COMPARISON CHARTS (2x2 Grouped Bar Charts) -->
+        <section aria-label="Grouped Controller Comparison Charts" class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <!-- Waiting Time -->
+          <article class="bg-surface-container border border-outline-variant rounded-md p-5 flex flex-col gap-3">
+            <header class="flex items-center justify-between border-b border-outline-variant pb-2.5">
+              <h2 class="font-headline text-headline-sm text-on-surface">Waiting Time (s/veh)</h2>
+              <span class="font-label text-label-sm text-outline">Lower is better</span>
+            </header>
+            <div class="flex flex-col gap-2.5 pt-1">
+              <div class="flex items-center gap-3"><span class="w-24 font-body text-body-sm text-on-surface-variant">Fixed-Time</span><div class="flex-1 h-5 rounded-sm bg-surface-container-low"><div class="h-full w-[88%] bg-warning rounded-sm"></div></div><span class="w-12 text-right font-mono text-mono-sm tabular-nums">31.4 s</span></div>
+              <div class="flex items-center gap-3"><span class="w-24 font-body text-body-sm text-on-surface-variant">GA (NSGA-II)</span><div class="flex-1 h-5 rounded-sm bg-surface-container-low"><div class="h-full w-[69%] bg-primary-container rounded-sm"></div></div><span class="w-12 text-right font-mono text-mono-sm tabular-nums">24.8 s</span></div>
+              <div class="flex items-center gap-3"><span class="w-24 font-body text-body-sm text-on-surface-variant">RL (PPO)</span><div class="flex-1 h-5 rounded-sm bg-surface-container-low"><div class="h-full w-[59%] bg-success rounded-sm"></div></div><span class="w-12 text-right font-mono text-mono-sm tabular-nums">21.2 s</span></div>
+            </div>
+          </article>
+
+          <!-- Queue Length -->
+          <article class="bg-surface-container border border-outline-variant rounded-md p-5 flex flex-col gap-3">
+            <header class="flex items-center justify-between border-b border-outline-variant pb-2.5">
+              <h2 class="font-headline text-headline-sm text-on-surface">Queue Length (veh)</h2>
+              <span class="font-label text-label-sm text-outline">Lower is better</span>
+            </header>
+            <div class="flex flex-col gap-2.5 pt-1">
+              <div class="flex items-center gap-3"><span class="w-24 font-body text-body-sm text-on-surface-variant">Fixed-Time</span><div class="flex-1 h-5 rounded-sm bg-surface-container-low"><div class="h-full w-[86%] bg-warning rounded-sm"></div></div><span class="w-12 text-right font-mono text-mono-sm tabular-nums">9.5</span></div>
+              <div class="flex items-center gap-3"><span class="w-24 font-body text-body-sm text-on-surface-variant">GA (NSGA-II)</span><div class="flex-1 h-5 rounded-sm bg-surface-container-low"><div class="h-full w-[65%] bg-primary-container rounded-sm"></div></div><span class="w-12 text-right font-mono text-mono-sm tabular-nums">7.2</span></div>
+              <div class="flex items-center gap-3"><span class="w-24 font-body text-body-sm text-on-surface-variant">RL (PPO)</span><div class="flex-1 h-5 rounded-sm bg-surface-container-low"><div class="h-full w-[52%] bg-success rounded-sm"></div></div><span class="w-12 text-right font-mono text-mono-sm tabular-nums">5.8</span></div>
+            </div>
+          </article>
+
+          <!-- Throughput -->
+          <article class="bg-surface-container border border-outline-variant rounded-md p-5 flex flex-col gap-3">
+            <header class="flex items-center justify-between border-b border-outline-variant pb-2.5">
+              <h2 class="font-headline text-headline-sm text-on-surface">Throughput (veh/hr)</h2>
+              <span class="font-label text-label-sm text-outline">Higher is better</span>
+            </header>
+            <div class="flex flex-col gap-2.5 pt-1">
+              <div class="flex items-center gap-3"><span class="w-24 font-body text-body-sm text-on-surface-variant">Fixed-Time</span><div class="flex-1 h-5 rounded-sm bg-surface-container-low"><div class="h-full w-[65%] bg-warning rounded-sm"></div></div><span class="w-12 text-right font-mono text-mono-sm tabular-nums">1,490</span></div>
+              <div class="flex items-center gap-3"><span class="w-24 font-body text-body-sm text-on-surface-variant">GA (NSGA-II)</span><div class="flex-1 h-5 rounded-sm bg-surface-container-low"><div class="h-full w-[77%] bg-primary-container rounded-sm"></div></div><span class="w-12 text-right font-mono text-mono-sm tabular-nums">1,760</span></div>
+              <div class="flex items-center gap-3"><span class="w-24 font-body text-body-sm text-on-surface-variant">RL (PPO)</span><div class="flex-1 h-5 rounded-sm bg-surface-container-low"><div class="h-full w-[85%] bg-success rounded-sm"></div></div><span class="w-12 text-right font-mono text-mono-sm tabular-nums">1,895</span></div>
+            </div>
+          </article>
+
+          <!-- Travel Time -->
+          <article class="bg-surface-container border border-outline-variant rounded-md p-5 flex flex-col gap-3">
+            <header class="flex items-center justify-between border-b border-outline-variant pb-2.5">
+              <h2 class="font-headline text-headline-sm text-on-surface">Travel Time (s)</h2>
+              <span class="font-label text-label-sm text-outline">Lower is better</span>
+            </header>
+            <div class="flex flex-col gap-2.5 pt-1">
+              <div class="flex items-center gap-3"><span class="w-24 font-body text-body-sm text-on-surface-variant">Fixed-Time</span><div class="flex-1 h-5 rounded-sm bg-surface-container-low"><div class="h-full w-[84%] bg-warning rounded-sm"></div></div><span class="w-12 text-right font-mono text-mono-sm tabular-nums">55.8 s</span></div>
+              <div class="flex items-center gap-3"><span class="w-24 font-body text-body-sm text-on-surface-variant">GA (NSGA-II)</span><div class="flex-1 h-5 rounded-sm bg-surface-container-low"><div class="h-full w-[68%] bg-primary-container rounded-sm"></div></div><span class="w-12 text-right font-mono text-mono-sm tabular-nums">44.9 s</span></div>
+              <div class="flex items-center gap-3"><span class="w-24 font-body text-body-sm text-on-surface-variant">RL (PPO)</span><div class="flex-1 h-5 rounded-sm bg-surface-container-low"><div class="h-full w-[71%] bg-success rounded-sm"></div></div><span class="w-12 text-right font-mono text-mono-sm tabular-nums">46.2 s</span></div>
+            </div>
+          </article>
+        </section>
+
+        <!-- SECTION 4: PERFORMANCE TABLE -->
+        <section aria-label="Controller Performance Matrix" class="bg-surface-container border border-outline-variant rounded-md overflow-hidden">
+          <header class="px-5 py-4 border-b border-outline-variant bg-surface-container-low flex items-center justify-between">
+            <h2 class="font-headline text-headline-sm text-on-surface">Performance Matrix</h2>
+            <span class="font-label text-label-sm text-outline">Seed 42 baseline</span>
+          </header>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead class="bg-surface-container-low border-b border-outline-variant">
+                <tr>
+                  <th scope="col" class="px-4 py-3 font-label text-label-md text-on-surface-variant">Performance Metric</th>
+                  <th scope="col" class="px-4 py-3 font-label text-label-md text-warning">Fixed-Time</th>
+                  <th scope="col" class="px-4 py-3 font-label text-label-md text-primary">Genetic Algorithm</th>
+                  <th scope="col" class="px-4 py-3 font-label text-label-md text-success">Reinforcement Learning</th>
+                  <th scope="col" class="px-4 py-3 font-label text-label-md text-on-surface-variant">Best Performing</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-outline-variant">
+                <tr class="hover:bg-surface-container-high">
+                  <td class="px-4 py-3 font-body text-body-md text-on-surface">Average Waiting Time (s/veh)</td>
+                  <td class="px-4 py-3 font-mono text-mono-sm tabular-nums">31.4</td>
+                  <td class="px-4 py-3 font-mono text-mono-sm tabular-nums">24.8</td>
+                  <td class="px-4 py-3 font-mono text-mono-sm text-success tabular-nums">21.2</td>
+                  <td class="px-4 py-3"><span class="px-2 py-0.5 rounded-sm bg-success-container text-on-success-container font-label text-label-sm">Reinforcement Learning</span></td>
+                </tr>
+                <tr class="hover:bg-surface-container-high">
+                  <td class="px-4 py-3 font-body text-body-md text-on-surface">Average Queue Length (veh)</td>
+                  <td class="px-4 py-3 font-mono text-mono-sm tabular-nums">9.5</td>
+                  <td class="px-4 py-3 font-mono text-mono-sm tabular-nums">7.2</td>
+                  <td class="px-4 py-3 font-mono text-mono-sm text-success tabular-nums">5.8</td>
+                  <td class="px-4 py-3"><span class="px-2 py-0.5 rounded-sm bg-success-container text-on-success-container font-label text-label-sm">Reinforcement Learning</span></td>
+                </tr>
+                <tr class="hover:bg-surface-container-high">
+                  <td class="px-4 py-3 font-body text-body-md text-on-surface">Vehicle Throughput (veh/hr)</td>
+                  <td class="px-4 py-3 font-mono text-mono-sm tabular-nums">1,490</td>
+                  <td class="px-4 py-3 font-mono text-mono-sm tabular-nums">1,760</td>
+                  <td class="px-4 py-3 font-mono text-mono-sm text-success tabular-nums">1,895</td>
+                  <td class="px-4 py-3"><span class="px-2 py-0.5 rounded-sm bg-success-container text-on-success-container font-label text-label-sm">Reinforcement Learning</span></td>
+                </tr>
+                <tr class="hover:bg-surface-container-high">
+                  <td class="px-4 py-3 font-body text-body-md text-on-surface">Average Travel Time (s)</td>
+                  <td class="px-4 py-3 font-mono text-mono-sm tabular-nums">55.8</td>
+                  <td class="px-4 py-3 font-mono text-mono-sm text-primary tabular-nums">44.9</td>
+                  <td class="px-4 py-3 font-mono text-mono-sm tabular-nums">46.2</td>
+                  <td class="px-4 py-3"><span class="px-2 py-0.5 rounded-sm bg-primary-container text-on-primary-container font-label text-label-sm">Genetic Algorithm</span></td>
+                </tr>
+                <tr class="hover:bg-surface-container-high">
+                  <td class="px-4 py-3 font-body text-body-md text-on-surface">Average Vehicle Speed (km/h)</td>
+                  <td class="px-4 py-3 font-mono text-mono-sm tabular-nums">31.2</td>
+                  <td class="px-4 py-3 font-mono text-mono-sm text-primary tabular-nums">39.4</td>
+                  <td class="px-4 py-3 font-mono text-mono-sm tabular-nums">38.1</td>
+                  <td class="px-4 py-3"><span class="px-2 py-0.5 rounded-sm bg-primary-container text-on-primary-container font-label text-label-sm">Genetic Algorithm</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- SECTION 5 & SECTION 6: VISUAL PERFORMANCE ANALYSIS (Radar + Improvement) + CONCLUSION -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+          <!-- Radar Chart -->
+          <article class="lg:col-span-5 bg-surface-container border border-outline-variant rounded-md p-5 flex flex-col gap-4">
+            <header class="border-b border-outline-variant pb-3">
+              <h2 class="font-headline text-headline-sm text-on-surface">Multi-Metric Radar Profile</h2>
+              <p class="font-body text-body-sm text-on-surface-variant">Normalized score (outer ring = stronger)</p>
+            </header>
+            <div class="flex-1 flex items-center justify-center bg-surface-container-low rounded border border-outline-variant p-4">
+              <svg viewBox="0 0 260 220" class="w-full max-w-xs h-52" role="img" aria-label="Radar chart comparing Fixed-Time, GA, and RL controllers across 5 metrics">
+                <!-- Pentagon Rings -->
+                <polygon points="130,25 215,87 182,185 78,185 45,87" fill="none" stroke="#333C52" stroke-width="1"></polygon>
+                <polygon points="130,55 186,96 165,161 95,161 74,96" fill="none" stroke="#333C52" stroke-width="1"></polygon>
+                <!-- Fixed-Time Polygon (Amber) -->
+                <polygon points="130,78 165,104 150,152 108,150 92,102" fill="#FBBF24" fill-opacity="0.15" stroke="#FBBF24" stroke-width="2"></polygon>
+                <!-- GA Polygon (Electric Blue) -->
+                <polygon points="130,44 198,92 174,174 88,166 64,95" fill="#2563EB" fill-opacity="0.18" stroke="#2563EB" stroke-width="2"></polygon>
+                <!-- RL Polygon (Emerald) -->
+                <polygon points="130,32 206,90 166,164 84,172 60,92" fill="#34D399" fill-opacity="0.18" stroke="#34D399" stroke-width="2"></polygon>
+                <!-- Axis Labels -->
+                <text x="130" y="16" text-anchor="middle" fill="#A3ABC4" font-size="10" font-family="Inter">Low Wait</text>
+                <text x="224" y="88" text-anchor="start" fill="#A3ABC4" font-size="10" font-family="Inter">Queue</text>
+                <text x="188" y="202" text-anchor="middle" fill="#A3ABC4" font-size="10" font-family="Inter">Speed</text>
+                <text x="72" y="202" text-anchor="middle" fill="#A3ABC4" font-size="10" font-family="Inter">Travel</text>
+                <text x="36" y="88" text-anchor="end" fill="#A3ABC4" font-size="10" font-family="Inter">Flow</text>
+              </svg>
+            </div>
+          </article>
+
+          <!-- SECTION 6: STRUCTURED CONCLUSION -->
+          <article class="lg:col-span-7 bg-surface-container border border-outline-variant rounded-md p-5 flex flex-col justify-between gap-4">
+            <header class="border-b border-outline-variant pb-3">
+              <h2 class="font-headline text-headline-sm text-on-surface">Structured Comparison Summary</h2>
+              <p class="font-body text-body-sm text-on-surface-variant">Per-metric outcome analysis (no single universal winner assumed)</p>
+            </header>
+
+            <div class="flex flex-col gap-3">
+              <div class="p-3.5 rounded bg-surface-container-low border border-outline-variant flex items-start gap-3">
+                <span class="px-2 py-0.5 rounded-sm bg-success-container text-on-success-container font-label text-label-sm shrink-0">RL (PPO)</span>
+                <p class="font-body text-body-sm text-on-surface-variant">
+                  Strongest on <span class="text-on-surface font-medium">Waiting Time (-32.5%)</span>, <span class="text-on-surface font-medium">Queue Length (-38.9%)</span>, and <span class="text-on-surface font-medium">Throughput (+27.2%)</span> due to step-by-step adaptive phase switching under fluctuating arrivals.
+                </p>
+              </div>
+              <div class="p-3.5 rounded bg-surface-container-low border border-outline-variant flex items-start gap-3">
+                <span class="px-2 py-0.5 rounded-sm bg-primary-container text-on-primary-container font-label text-label-sm shrink-0">GA (NSGA-II)</span>
+                <p class="font-body text-body-sm text-on-surface-variant">
+                  Strongest on <span class="text-on-surface font-medium">Average Travel Time (-19.5%)</span> and <span class="text-on-surface font-medium">Average Vehicle Speed (+26.3%)</span>, maintaining smooth platoon progression with a fixed 72 s evolved cycle.
+                </p>
+              </div>
+              <div class="p-3.5 rounded bg-surface-container-low border border-outline-variant flex items-start gap-3">
+                <span class="px-2 py-0.5 rounded-sm bg-warning-container text-on-warning-container font-label text-label-sm shrink-0">Fixed-Time</span>
+                <p class="font-body text-body-sm text-on-surface-variant">
+                  Serves as the deterministic Webster baseline; predictable cycle bounds but higher queues during directional surges.
+                </p>
+              </div>
+            </div>
+          </article>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var drawer = document.getElementById('mobile-nav-drawer');
+      var openBtn = document.getElementById('open-drawer-btn');
+      var closeBtn = document.getElementById('close-drawer-btn');
+      if (drawer && openBtn && closeBtn) {
+        openBtn.addEventListener('click', function () { drawer.showModal(); });
+        closeBtn.addEventListener('click', function () { drawer.close(); });
+        drawer.addEventListener('click', function (e) { if (e.target === drawer) drawer.close(); });
+      }
+    })();
+  </script>
+
+
+</body></html>

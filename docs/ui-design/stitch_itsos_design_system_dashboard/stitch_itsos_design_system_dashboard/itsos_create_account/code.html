@@ -1,0 +1,411 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Create Account — Intelligent Traffic Signal Optimization System (ITSOS)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#B4C5FF',
+        'on-primary': '#002A78',
+        'primary-container': '#2563EB',
+        'on-primary-container': '#FFFFFF',
+        'secondary': '#A3ABC4',
+        'on-secondary': '#131B2E',
+        'secondary-container': '#222A3D',
+        'on-secondary-container': '#DAE2FD',
+        'success': '#34D399',
+        'on-success': '#022C22',
+        'success-container': '#064E3B',
+        'on-success-container': '#A7F3D0',
+        'warning': '#FBBF24',
+        'on-warning': '#451A03',
+        'warning-container': '#78350F',
+        'on-warning-container': '#FDE68A',
+        'error': '#F87171',
+        'on-error': '#450A0A',
+        'error-container': '#7F1D1D',
+        'on-error-container': '#FECACA',
+        'background': '#0B1326',
+        'on-background': '#DAE2FD',
+        'surface': '#0B1326',
+        'surface-container-lowest': '#060E20',
+        'surface-container-low': '#131B2E',
+        'surface-container': '#171F33',
+        'surface-container-high': '#222A3D',
+        'surface-container-highest': '#2D3449',
+        'on-surface': '#DAE2FD',
+        'on-surface-variant': '#A3ABC4',
+        'outline': '#8D90A0',
+        'outline-variant': '#333C52',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '12px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-sm': ['16px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['11px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+
+  <main class="min-h-[1024px] grid grid-cols-1 lg:grid-cols-2 bg-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Left Branding & Smart City Visual Column (Identical to Login) -->
+    <section aria-label="ITSOS Platform Overview" class="bg-surface-container-lowest border-b lg:border-b-0 lg:border-r border-outline-variant p-6 sm:p-10 lg:p-12 flex flex-col justify-between gap-8">
+      <!-- Brand Header -->
+      <header class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded bg-primary-container text-on-primary-container flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined text-[22px]">traffic</span>
+        </div>
+        <div class="flex flex-col">
+          <span class="font-headline text-headline-sm text-on-surface tracking-tight" data-design-text-token="headline-sm">ITSOS</span>
+          <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Traffic Command &amp; Research Platform</span>
+        </div>
+      </header>
+
+      <!-- Core Messaging & Illustration -->
+      <div class="flex flex-col gap-6 max-w-xl my-auto">
+        <div class="flex flex-col gap-3">
+          <h1 class="font-headline text-headline-lg text-on-surface text-balance" data-design-text-token="headline-lg">
+            Intelligent Traffic Signal Optimization System
+          </h1>
+          <p class="font-title text-title-md text-primary" data-design-text-token="title-md">
+            “Smarter Signals. Safer Roads. Better Traffic Flow.”
+          </p>
+          <p class="font-body text-body-md text-on-surface-variant text-pretty" data-design-text-token="body-md">
+            An integrated research and operations platform combining Computer Vision, Genetic Algorithms, Reinforcement Learning, and SUMO microsimulation to evaluate and optimize urban intersection signal timings.
+          </p>
+        </div>
+
+        <figure class="flex flex-col gap-2">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrBXakjrspnzn3yJsESvrdCAjAwyulm4PoOIqH5ZTCNC8CKd1cGEr2L4Dna1OIwF4MMAO0cvxqCuCiG5bt7PRubv0fO81BXB9DKFHGNIEcCa8ZMDNENDMdGpfqhiDHqHVPXv4zXg0WqzdcNKUDsf3-6aPoLEoQMZKSVTaCAIxakB9Qa6JnrQIvqnuZks-Zae3Pcre10ZYY5UZy3dL-D_J6xracpPRpx9KRQxFDulo45uOGZibhCxX3jjMSevllwUzMXX" alt="Subtle isometric illustration of a smart city intersection with connected roads and traffic signals" class="w-full h-56 sm:h-64 object-cover rounded-md border border-outline-variant">
+          <figcaption class="font-mono text-mono-sm text-outline" data-design-text-token="mono-sm">
+            SUMO v1.20 · Computer Vision · NSGA-II · PPO / DQN Controllers
+          </figcaption>
+        </figure>
+      </div>
+
+      <!-- Institutional Footer Note -->
+      <footer class="flex items-center justify-between gap-4 pt-4 border-t border-outline-variant text-on-surface-variant">
+        <span class="font-body text-body-sm" data-design-text-token="body-sm">Academic &amp; Municipal Traffic Engineering Workspace</span>
+        <span class="font-mono text-mono-sm text-outline" data-design-text-token="mono-sm">v1.0</span>
+      </footer>
+    </section>
+
+    <!-- Right Registration Panel Column -->
+    <section aria-label="Create Account Form" class="bg-surface flex items-center justify-center p-6 sm:p-10 lg:p-12">
+      <div class="w-full max-w-md bg-surface-container border border-outline-variant rounded-lg p-6 sm:p-8 flex flex-col gap-5">
+        <header class="flex flex-col gap-1.5">
+          <h2 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Create account</h2>
+          <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">
+            Register an institutional account to configure SUMO networks and signal optimization experiments.
+          </p>
+        </header>
+
+        <!-- Success Feedback Banner -->
+        <div id="register-success-banner" role="status" class="hidden items-start gap-3 p-3.5 rounded bg-success-container/70 border border-success/40 text-on-success-container">
+          <span class="material-symbols-outlined text-[18px] text-success shrink-0 mt-0.5" aria-hidden="true">check_circle</span>
+          <div class="flex flex-col gap-0.5">
+            <span class="font-label text-label-md text-on-success-container" data-design-text-token="label-md">Account created</span>
+            <span class="font-body text-body-sm text-on-success-container/90" data-design-text-token="body-sm">Your ITSOS workspace profile is ready. You may now sign in.</span>
+          </div>
+        </div>
+
+        <!-- Form-level Error Banner -->
+        <div id="register-error-banner" role="alert" class="hidden items-start gap-3 p-3.5 rounded bg-error-container/60 border border-error/40 text-on-error-container">
+          <span class="material-symbols-outlined text-[18px] text-error shrink-0 mt-0.5" aria-hidden="true">error</span>
+          <div class="flex flex-col gap-0.5">
+            <span class="font-label text-label-md text-on-error-container" data-design-text-token="label-md">Unable to create account</span>
+            <span class="font-body text-body-sm text-on-error-container/90" data-design-text-token="body-sm">Review the required fields and password requirements below.</span>
+          </div>
+        </div>
+
+        <form id="register-form" class="flex flex-col gap-4" novalidate>
+          <!-- Full Name -->
+          <div data-component-id="input-field-icon" data-component-type="input-field" data-component-variant="with-icon" class="flex flex-col gap-1.5">
+            <label for="reg-name" class="font-label text-label-md text-on-surface" data-design-text-token="label-md">
+              Full name <span class="text-error" aria-hidden="true">*</span>
+            </label>
+            <div class="relative">
+              <span aria-hidden="true" class="material-symbols-outlined text-[18px] text-on-surface-variant absolute left-3 top-1/2 -translate-y-1/2">person</span>
+              <input id="reg-name" name="fullName" type="text" autocomplete="name" required placeholder="Dr. Elena Rostova" aria-describedby="reg-name-error" class="w-full pl-9 pr-3 py-2.5 rounded bg-surface-container-low border border-outline-variant text-body-md text-on-surface placeholder:text-outline hover:border-outline focus:border-primary focus:ring-1 focus:ring-primary transition-colors duration-state-change">
+            </div>
+            <span id="reg-name-error" role="alert" class="hidden font-body text-body-sm text-error" data-design-text-token="body-sm">
+              Full name is required.
+            </span>
+          </div>
+
+          <!-- Email Address -->
+          <div data-component-id="input-field-icon" data-component-type="input-field" data-component-variant="with-icon" class="flex flex-col gap-1.5">
+            <label for="reg-email" class="font-label text-label-md text-on-surface" data-design-text-token="label-md">
+              Email address <span class="text-error" aria-hidden="true">*</span>
+            </label>
+            <div class="relative">
+              <span aria-hidden="true" class="material-symbols-outlined text-[18px] text-on-surface-variant absolute left-3 top-1/2 -translate-y-1/2">mail</span>
+              <input id="reg-email" name="email" type="email" inputmode="email" autocomplete="email" required placeholder="e.rostova@itsos-lab.edu" aria-describedby="reg-email-error" class="w-full pl-9 pr-3 py-2.5 rounded bg-surface-container-low border border-outline-variant text-body-md text-on-surface placeholder:text-outline hover:border-outline focus:border-primary focus:ring-1 focus:ring-primary transition-colors duration-state-change">
+            </div>
+            <span id="reg-email-error" role="alert" class="hidden font-body text-body-sm text-error" data-design-text-token="body-sm">
+              Enter a valid email address.
+            </span>
+          </div>
+
+          <!-- Password + Strength Indicator -->
+          <div class="flex flex-col gap-1.5">
+            <div data-component-id="input-field-icon" data-component-type="input-field" data-component-variant="password" class="flex flex-col gap-1.5">
+              <label for="reg-password" class="font-label text-label-md text-on-surface" data-design-text-token="label-md">
+                Password <span class="text-error" aria-hidden="true">*</span>
+              </label>
+              <div class="relative">
+                <span aria-hidden="true" class="material-symbols-outlined text-[18px] text-on-surface-variant absolute left-3 top-1/2 -translate-y-1/2">lock</span>
+                <input id="reg-password" name="password" type="password" autocomplete="new-password" required minlength="8" placeholder="Minimum 8 characters" aria-describedby="reg-password-feedback reg-password-error" class="w-full pl-9 pr-10 py-2.5 rounded bg-surface-container-low border border-outline-variant text-body-md text-on-surface placeholder:text-outline hover:border-outline focus:border-primary focus:ring-1 focus:ring-primary transition-colors duration-state-change">
+                <button type="button" id="toggle-reg-password" aria-label="Show password" aria-pressed="false" class="absolute right-2 top-1/2 -translate-y-1/2 inline-flex items-center justify-center w-8 h-8 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary transition-colors duration-state-change">
+                  <span class="material-symbols-outlined text-[18px]">visibility</span>
+                </button>
+              </div>
+              <span id="reg-password-error" role="alert" class="hidden font-body text-body-sm text-error" data-design-text-token="body-sm">
+                Password must be at least 8 characters with a number or symbol.
+              </span>
+            </div>
+
+            <!-- Password Strength Bar & Validation Feedback -->
+            <div id="reg-password-feedback" class="flex flex-col gap-1.5 pt-1">
+              <div class="grid grid-cols-4 gap-1.5" aria-hidden="true">
+                <div id="strength-bar-1" class="h-1.5 rounded-full bg-surface-container-highest transition-colors duration-state-change"></div>
+                <div id="strength-bar-2" class="h-1.5 rounded-full bg-surface-container-highest transition-colors duration-state-change"></div>
+                <div id="strength-bar-3" class="h-1.5 rounded-full bg-surface-container-highest transition-colors duration-state-change"></div>
+                <div id="strength-bar-4" class="h-1.5 rounded-full bg-surface-container-highest transition-colors duration-state-change"></div>
+              </div>
+              <div class="flex items-center justify-between gap-2">
+                <span id="strength-label" class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Strength: None</span>
+                <span class="font-body text-body-sm text-outline" data-design-text-token="body-sm">8+ chars, number &amp; symbol</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Confirm Password -->
+          <div data-component-id="input-field-icon" data-component-type="input-field" data-component-variant="password" class="flex flex-col gap-1.5">
+            <label for="reg-confirm" class="font-label text-label-md text-on-surface" data-design-text-token="label-md">
+              Confirm password <span class="text-error" aria-hidden="true">*</span>
+            </label>
+            <div class="relative">
+              <span aria-hidden="true" class="material-symbols-outlined text-[18px] text-on-surface-variant absolute left-3 top-1/2 -translate-y-1/2">lock</span>
+              <input id="reg-confirm" name="confirmPassword" type="password" autocomplete="new-password" required placeholder="Re-enter your password" aria-describedby="reg-confirm-error" class="w-full pl-9 pr-10 py-2.5 rounded bg-surface-container-low border border-outline-variant text-body-md text-on-surface placeholder:text-outline hover:border-outline focus:border-primary focus:ring-1 focus:ring-primary transition-colors duration-state-change">
+              <button type="button" id="toggle-reg-confirm" aria-label="Show confirm password" aria-pressed="false" class="absolute right-2 top-1/2 -translate-y-1/2 inline-flex items-center justify-center w-8 h-8 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-[18px]">visibility</span>
+              </button>
+            </div>
+            <span id="reg-confirm-error" role="alert" class="hidden font-body text-body-sm text-error" data-design-text-token="body-sm">
+              Passwords do not match.
+            </span>
+          </div>
+
+          <!-- Terms and Conditions -->
+          <div class="flex flex-col gap-1">
+            <label class="inline-flex items-start gap-2.5 cursor-pointer select-none">
+              <input type="checkbox" id="reg-terms" name="terms" required aria-describedby="reg-terms-error" class="mt-0.5 w-4 h-4 rounded-sm bg-surface-container-low border-outline-variant text-primary-container focus:ring-primary focus:ring-offset-0">
+              <span class="font-body text-body-sm text-on-surface-variant text-pretty" data-design-text-token="body-sm">
+                I agree to the <a href="#terms" class="text-primary hover:underline">Terms and Conditions</a> and institutional data-usage policy <span class="text-error" aria-hidden="true">*</span>
+              </span>
+            </label>
+            <span id="reg-terms-error" role="alert" class="hidden font-body text-body-sm text-error" data-design-text-token="body-sm">
+              You must accept the Terms and Conditions to continue.
+            </span>
+          </div>
+
+          <!-- Create Account Primary Button -->
+          <button id="create-account-btn" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="submit" class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded bg-primary-container text-on-primary-container hover:bg-primary hover:text-on-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary transition-colors duration-state-change ease-state-change">
+            <span id="create-spinner" class="hidden material-symbols-outlined text-[18px] animate-spin" aria-hidden="true">progress_activity</span>
+            <span id="create-label" class="font-label text-label-lg" data-design-text-token="label-lg">Create account</span>
+          </button>
+        </form>
+
+        <!-- Sign In Link -->
+        <footer class="pt-4 border-t border-outline-variant flex items-center justify-center gap-1.5">
+          <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Already have an account?</span>
+          <a href="../login/Login.html" class="font-label text-label-md text-primary hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary rounded-sm" data-design-text-token="label-md">
+            Sign in
+          </a>
+        </footer>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      var form = document.getElementById('register-form');
+      var nameInput = document.getElementById('reg-name');
+      var emailInput = document.getElementById('reg-email');
+      var passInput = document.getElementById('reg-password');
+      var confirmInput = document.getElementById('reg-confirm');
+      var termsInput = document.getElementById('reg-terms');
+
+      var nameErr = document.getElementById('reg-name-error');
+      var emailErr = document.getElementById('reg-email-error');
+      var passErr = document.getElementById('reg-password-error');
+      var confirmErr = document.getElementById('reg-confirm-error');
+      var termsErr = document.getElementById('reg-terms-error');
+
+      var errorBanner = document.getElementById('register-error-banner');
+      var successBanner = document.getElementById('register-success-banner');
+      var submitBtn = document.getElementById('create-account-btn');
+      var spinner = document.getElementById('create-spinner');
+      var submitLabel = document.getElementById('create-label');
+
+      var bars = [
+        document.getElementById('strength-bar-1'),
+        document.getElementById('strength-bar-2'),
+        document.getElementById('strength-bar-3'),
+        document.getElementById('strength-bar-4')
+      ];
+      var strengthLabel = document.getElementById('strength-label');
+
+      function wireToggle(btnId, inputEl) {
+        var btn = document.getElementById(btnId);
+        if (!btn || !inputEl) return;
+        btn.addEventListener('click', function () {
+          var isHidden = inputEl.type === 'password';
+          inputEl.type = isHidden ? 'text' : 'password';
+          btn.setAttribute('aria-pressed', isHidden ? 'true' : 'false');
+          btn.querySelector('.material-symbols-outlined').textContent = isHidden ? 'visibility_off' : 'visibility';
+        });
+      }
+      wireToggle('toggle-reg-password', passInput);
+      wireToggle('toggle-reg-confirm', confirmInput);
+
+      function evaluateStrength(val) {
+        var score = 0;
+        if (val.length >= 8) score++;
+        if (/[A-Z]/.test(val) && /[a-z]/.test(val)) score++;
+        if (/\d/.test(val)) score++;
+        if (/[^A-Za-z0-9]/.test(val)) score++;
+        return score;
+      }
+
+      function renderStrength() {
+        var val = passInput.value || '';
+        var score = val.length === 0 ? 0 : evaluateStrength(val);
+        var colorClass = score <= 1 ? 'bg-error' : score === 2 ? 'bg-warning' : score === 3 ? 'bg-primary-container' : 'bg-success';
+        var labels = ['Strength: Enter password', 'Strength: Weak', 'Strength: Fair', 'Strength: Good', 'Strength: Strong'];
+        bars.forEach(function (bar, idx) {
+          bar.className = 'h-1.5 rounded-full transition-colors duration-state-change ' + (idx < score ? colorClass : 'bg-surface-container-highest');
+        });
+        strengthLabel.textContent = labels[score];
+      }
+
+      if (passInput) {
+        passInput.addEventListener('input', renderStrength);
+      }
+
+      function setFieldError(input, errEl, hasError) {
+        errEl.classList.toggle('hidden', !hasError);
+        input.setAttribute('aria-invalid', hasError ? 'true' : 'false');
+        input.classList.toggle('border-error', hasError);
+        input.classList.toggle('border-outline-variant', !hasError);
+      }
+
+      if (form) {
+        form.addEventListener('submit', function (e) {
+          e.preventDefault();
+          var nameOk = (nameInput.value || '').trim().length > 1;
+          var emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test((emailInput.value || '').trim());
+          var passVal = passInput.value || '';
+          var passOk = passVal.length >= 8 && (/[\d\W]/.test(passVal));
+          var confirmOk = passVal.length > 0 && confirmInput.value === passVal;
+          var termsOk = termsInput.checked;
+
+          setFieldError(nameInput, nameErr, !nameOk);
+          setFieldError(emailInput, emailErr, !emailOk);
+          setFieldError(passInput, passErr, !passOk);
+          setFieldError(confirmInput, confirmErr, !confirmOk);
+          termsErr.classList.toggle('hidden', termsOk);
+
+          if (!nameOk || !emailOk || !passOk || !confirmOk || !termsOk) {
+            successBanner.classList.add('hidden');
+            successBanner.classList.remove('flex');
+            errorBanner.classList.remove('hidden');
+            errorBanner.classList.add('flex');
+            return;
+          }
+
+          errorBanner.classList.add('hidden');
+          errorBanner.classList.remove('flex');
+          submitBtn.disabled = true;
+          submitBtn.classList.add('opacity-80', 'cursor-wait');
+          spinner.classList.remove('hidden');
+          submitLabel.textContent = 'Creating account…';
+
+          setTimeout(function () {
+            submitBtn.disabled = false;
+            submitBtn.classList.remove('opacity-80', 'cursor-wait');
+            spinner.classList.add('hidden');
+            submitLabel.textContent = 'Create account';
+            successBanner.classList.remove('hidden');
+            successBanner.classList.add('flex');
+          }, 1200);
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>

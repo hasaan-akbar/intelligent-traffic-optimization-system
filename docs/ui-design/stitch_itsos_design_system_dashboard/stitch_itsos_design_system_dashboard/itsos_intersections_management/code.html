@@ -1,0 +1,706 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Intersections — ITSOS</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#B4C5FF',
+        'on-primary': '#002A78',
+        'primary-container': '#2563EB',
+        'on-primary-container': '#FFFFFF',
+        'secondary': '#A3ABC4',
+        'on-secondary': '#131B2E',
+        'secondary-container': '#222A3D',
+        'on-secondary-container': '#DAE2FD',
+        'success': '#34D399',
+        'on-success': '#022C22',
+        'success-container': '#064E3B',
+        'on-success-container': '#A7F3D0',
+        'warning': '#FBBF24',
+        'on-warning': '#451A03',
+        'warning-container': '#78350F',
+        'on-warning-container': '#FDE68A',
+        'error': '#F87171',
+        'on-error': '#450A0A',
+        'error-container': '#7F1D1D',
+        'on-error-container': '#FECACA',
+        'background': '#0B1326',
+        'on-background': '#DAE2FD',
+        'surface': '#0B1326',
+        'surface-container-lowest': '#060E20',
+        'surface-container-low': '#131B2E',
+        'surface-container': '#171F33',
+        'surface-container-high': '#222A3D',
+        'surface-container-highest': '#2D3449',
+        'on-surface': '#DAE2FD',
+        'on-surface-variant': '#A3ABC4',
+        'outline': '#8D90A0',
+        'outline-variant': '#333C52',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '12px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-sm': ['16px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['11px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+
+  <div class="min-h-[1024px] flex bg-surface text-on-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Persistent Left Sidebar (Verbatim Shell) -->
+    <aside id="app-sidebar" aria-label="Primary Navigation" class="hidden lg:flex lg:flex-col lg:w-64 lg:shrink-0 min-h-[1024px] bg-surface-container-lowest border-r border-outline-variant" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="h-16 px-5 flex items-center gap-3 border-b border-outline-variant shrink-0">
+        <div class="w-9 h-9 rounded bg-primary-container text-on-primary-container flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined text-[20px]">traffic</span>
+        </div>
+        <div class="flex flex-col min-w-0">
+          <span class="font-headline text-headline-sm text-on-surface tracking-tight" data-design-text-token="headline-sm">ITSOS</span>
+          <span class="font-label text-label-sm text-on-surface-variant truncate" data-design-text-token="label-sm">Signal Optimization</span>
+        </div>
+      </div>
+
+      <nav class="flex-1 px-3 py-4 flex flex-col gap-1 overflow-y-auto">
+        <a href="../dashboard/Dashboard.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high font-label text-label-lg transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">dashboard</span>
+          <span data-design-text-token="label-lg">Dashboard</span>
+        </a>
+        <a href="#intersections" aria-current="page" class="flex items-center gap-3 px-3 py-2.5 rounded bg-primary-container text-on-primary-container font-label text-label-lg transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">hub</span>
+          <span data-design-text-token="label-lg">Intersections</span>
+        </a>
+        <a href="#simulations" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high font-label text-label-lg transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">directions_car</span>
+          <span data-design-text-token="label-lg">Simulations</span>
+        </a>
+        <a href="#video-analysis" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high font-label text-label-lg transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">videocam</span>
+          <span data-design-text-token="label-lg">Video Analysis</span>
+        </a>
+        <a href="#ga-optimization" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high font-label text-label-lg transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">genetics</span>
+          <span data-design-text-token="label-lg">GA Optimization</span>
+        </a>
+        <a href="#rl-training" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high font-label text-label-lg transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">neurology</span>
+          <span data-design-text-token="label-lg">RL Training</span>
+        </a>
+        <a href="#experiments" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high font-label text-label-lg transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">science</span>
+          <span data-design-text-token="label-lg">Experiments</span>
+        </a>
+        <a href="#comparison" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high font-label text-label-lg transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">compare_arrows</span>
+          <span data-design-text-token="label-lg">Comparison</span>
+        </a>
+        <a href="../reports/Reports.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high font-label text-label-lg transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">assessment</span>
+          <span data-design-text-token="label-lg">Reports</span>
+        </a>
+        <a href="../settings/Settings.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high font-label text-label-lg transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">settings</span>
+          <span data-design-text-token="label-lg">Settings</span>
+        </a>
+      </nav>
+
+      <div class="p-3 border-t border-outline-variant shrink-0">
+        <a href="../login/Login.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:text-error hover:bg-error-container/30 font-label text-label-lg transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">logout</span>
+          <span data-design-text-token="label-lg">Logout</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Mobile/Tablet Navigation Drawer -->
+    <dialog id="mobile-nav-drawer" data-component-id="modal-drawer" data-component-type="modal" data-component-variant="drawer" aria-labelledby="mobile-nav-title" class="m-0 h-full max-h-none w-72 bg-surface-container-lowest text-on-surface border-r border-outline-variant p-0 backdrop:bg-surface/80">
+      <header class="h-16 px-4 border-b border-outline-variant flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded bg-primary-container text-on-primary-container flex items-center justify-center">
+            <span class="material-symbols-outlined text-[18px]">traffic</span>
+          </div>
+          <h2 id="mobile-nav-title" class="font-headline text-headline-sm text-on-surface" data-design-text-token="headline-sm">ITSOS</h2>
+        </div>
+        <button type="button" id="close-drawer-btn" aria-label="Close navigation" class="inline-flex items-center justify-center w-8 h-8 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high">
+          <span class="material-symbols-outlined text-[20px]">close</span>
+        </button>
+      </header>
+      <nav class="p-3 flex flex-col gap-1">
+        <a href="../dashboard/Dashboard.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface font-label text-label-lg">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">dashboard</span>
+          <span>Dashboard</span>
+        </a>
+        <a href="#intersections" class="flex items-center gap-3 px-3 py-2.5 rounded bg-primary-container text-on-primary-container font-label text-label-lg">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">hub</span>
+          <span>Intersections</span>
+        </a>
+        <a href="#simulations" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface font-label text-label-lg">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">directions_car</span>
+          <span>Simulations</span>
+        </a>
+        <a href="#video-analysis" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface font-label text-label-lg">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">videocam</span>
+          <span>Video Analysis</span>
+        </a>
+        <a href="#ga-optimization" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface font-label text-label-lg">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">genetics</span>
+          <span>GA Optimization</span>
+        </a>
+        <a href="#rl-training" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface font-label text-label-lg">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">neurology</span>
+          <span>RL Training</span>
+        </a>
+        <a href="#experiments" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface font-label text-label-lg">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">science</span>
+          <span>Experiments</span>
+        </a>
+        <a href="#comparison" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface font-label text-label-lg">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">compare_arrows</span>
+          <span>Comparison</span>
+        </a>
+        <a href="../reports/Reports.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface font-label text-label-lg">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">assessment</span>
+          <span>Reports</span>
+        </a>
+        <a href="../settings/Settings.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface font-label text-label-lg">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">settings</span>
+          <span>Settings</span>
+        </a>
+        <div class="my-2 border-t border-outline-variant"></div>
+        <a href="../login/Login.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:text-error hover:bg-error-container/30 font-label text-label-lg">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">logout</span>
+          <span>Logout</span>
+        </a>
+      </nav>
+    </dialog>
+
+    <!-- Main Workspace Column -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <!-- Top Navigation Bar (Verbatim Shell) -->
+      <header class="sticky top-0 z-20 h-16 px-4 lg:px-6 bg-surface-container-low border-b border-outline-variant flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3 min-w-0">
+          <button type="button" id="open-drawer-btn" aria-label="Open navigation menu" class="lg:hidden inline-flex items-center justify-center w-9 h-9 rounded bg-surface-container text-on-surface-variant border border-outline-variant hover:text-on-surface hover:bg-surface-container-high">
+            <span class="material-symbols-outlined text-[20px]">menu</span>
+          </button>
+          <div class="flex flex-col min-w-0">
+            <nav aria-label="Breadcrumb" class="flex items-center gap-1.5 text-on-surface-variant">
+              <span class="font-label text-label-sm" data-design-text-token="label-sm">ITSOS</span>
+              <span class="font-label text-label-sm text-outline" aria-hidden="true">/</span>
+              <span class="font-label text-label-sm text-primary" data-design-text-token="label-sm">Intersections</span>
+            </nav>
+            <span class="font-headline text-headline-sm text-on-surface truncate" data-design-text-token="headline-sm">Intersections</span>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <div class="hidden md:block relative w-64">
+            <span aria-hidden="true" class="material-symbols-outlined text-[18px] text-on-surface-variant absolute left-3 top-1/2 -translate-y-1/2">search</span>
+            <input type="search" placeholder="Search intersections or runs…" aria-label="Search intersections or runs" class="w-full pl-9 pr-3 py-1.5 rounded bg-surface-container border border-outline-variant text-body-sm text-on-surface placeholder:text-outline focus:border-primary focus:ring-1 focus:ring-primary transition-colors duration-state-change">
+          </div>
+
+          <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="System notifications" class="relative inline-flex items-center justify-center w-9 h-9 rounded bg-surface-container text-on-surface-variant border border-outline-variant hover:text-on-surface hover:bg-surface-container-high transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]">notifications</span>
+            <span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-warning" aria-hidden="true"></span>
+          </button>
+
+          <button type="button" class="flex items-center gap-2.5 pl-2 pr-3 py-1.5 rounded bg-surface-container border border-outline-variant hover:bg-surface-container-high transition-colors duration-state-change">
+            <span class="w-7 h-7 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center font-label text-label-sm">ER</span>
+            <div class="hidden sm:flex flex-col items-start text-left">
+              <span class="font-label text-label-md text-on-surface leading-none" data-design-text-token="label-md">Dr. E. Rostova</span>
+              <span class="font-body text-body-sm text-on-surface-variant leading-none mt-0.5" data-design-text-token="body-sm">Traffic Lead</span>
+            </div>
+            <span class="material-symbols-outlined text-[16px] text-on-surface-variant hidden sm:inline-block" aria-hidden="true">expand_more</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Main Content Area -->
+      <main class="flex-1 p-4 lg:p-6 flex flex-col gap-6 max-w-[1440px] w-full mx-auto">
+        <!-- Page Header -->
+        <section class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="flex flex-col gap-1">
+            <h1 class="font-headline text-headline-lg text-on-surface" data-design-text-token="headline-lg">Intersections</h1>
+            <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">
+              Manage and monitor configured traffic intersections. Includes the active SUMO four-way intersection network.
+            </p>
+          </div>
+          <button id="add-intersection-btn" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded bg-primary-container text-on-primary-container hover:bg-primary hover:text-on-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary transition-colors duration-state-change shrink-0">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Add intersection</span>
+          </button>
+        </section>
+
+        <!-- Summary Cards (4) -->
+        <section aria-label="Intersection Summary Metrics" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 items-stretch">
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full bg-surface-container border border-outline-variant rounded-md p-5 flex flex-col justify-between gap-3">
+            <header class="flex items-start justify-between gap-2">
+              <h2 class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Total Intersections</h2>
+              <span class="inline-flex items-center justify-center w-8 h-8 rounded bg-surface-container-high text-primary border border-outline-variant">
+                <span class="material-symbols-outlined text-[18px]">hub</span>
+              </span>
+            </header>
+            <div class="flex items-baseline justify-between gap-2">
+              <span class="font-headline text-headline-lg text-on-surface tabular-nums" data-design-text-token="headline-lg">3</span>
+              <span class="font-body text-body-sm text-outline">1 SUMO + 2 Sample</span>
+            </div>
+          </article>
+
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full bg-surface-container border border-outline-variant rounded-md p-5 flex flex-col justify-between gap-3">
+            <header class="flex items-start justify-between gap-2">
+              <h2 class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Active Intersections</h2>
+              <span class="inline-flex items-center justify-center w-8 h-8 rounded bg-surface-container-high text-success border border-outline-variant">
+                <span class="material-symbols-outlined text-[18px]">check_circle</span>
+              </span>
+            </header>
+            <div class="flex items-baseline justify-between gap-2">
+              <span class="font-headline text-headline-lg text-on-surface tabular-nums" data-design-text-token="headline-lg">1</span>
+              <span class="px-2 py-0.5 rounded-sm bg-success-container text-on-success-container font-label text-label-sm">Operational</span>
+            </div>
+          </article>
+
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full bg-surface-container border border-outline-variant rounded-md p-5 flex flex-col justify-between gap-3">
+            <header class="flex items-start justify-between gap-2">
+              <h2 class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Congested Intersections</h2>
+              <span class="inline-flex items-center justify-center w-8 h-8 rounded bg-surface-container-high text-error border border-outline-variant">
+                <span class="material-symbols-outlined text-[18px]">warning</span>
+              </span>
+            </header>
+            <div class="flex items-baseline justify-between gap-2">
+              <span class="font-headline text-headline-lg text-on-surface tabular-nums" data-design-text-token="headline-lg">1</span>
+              <span class="px-2 py-0.5 rounded-sm bg-error-container text-on-error-container font-label text-label-sm">Sample scenario</span>
+            </div>
+          </article>
+
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full bg-surface-container border border-outline-variant rounded-md p-5 flex flex-col justify-between gap-3">
+            <header class="flex items-start justify-between gap-2">
+              <h2 class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Inactive Intersections</h2>
+              <span class="inline-flex items-center justify-center w-8 h-8 rounded bg-surface-container-high text-on-surface-variant border border-outline-variant">
+                <span class="material-symbols-outlined text-[18px]">pause_circle</span>
+              </span>
+            </header>
+            <div class="flex items-baseline justify-between gap-2">
+              <span class="font-headline text-headline-lg text-on-surface tabular-nums" data-design-text-token="headline-lg">1</span>
+              <span class="font-body text-body-sm text-outline">Standby</span>
+            </div>
+          </article>
+        </section>
+
+        <!-- Intersection Management Table -->
+        <section aria-label="Configured Intersections Table">
+          <div data-component-id="table-interactive" data-component-type="table" data-component-variant="interactive" class="w-full bg-surface-container border border-outline-variant rounded-md overflow-hidden">
+            <!-- Filter & Search Toolbar -->
+            <div class="p-4 border-b border-outline-variant bg-surface-container-low flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+              <div class="flex flex-wrap items-center gap-3">
+                <div class="relative w-full sm:w-64">
+                  <span aria-hidden="true" class="material-symbols-outlined text-[18px] text-on-surface-variant absolute left-3 top-1/2 -translate-y-1/2">search</span>
+                  <input id="table-search" type="search" placeholder="Search by name or ID…" aria-label="Search by intersection name or ID" class="w-full pl-9 pr-3 py-2 rounded bg-surface-container border border-outline-variant text-body-sm text-on-surface placeholder:text-outline focus:border-primary focus:ring-1 focus:ring-primary">
+                </div>
+
+                <select id="status-filter" aria-label="Filter by operational status" class="px-3 py-2 rounded bg-surface-container border border-outline-variant text-body-sm text-on-surface focus:border-primary focus:ring-1 focus:ring-primary">
+                  <option value="all">All statuses</option>
+                  <option value="Active">Active</option>
+                  <option value="Congested">Congested</option>
+                  <option value="Inactive">Inactive</option>
+                </select>
+
+                <select id="density-filter" aria-label="Filter by traffic density" class="px-3 py-2 rounded bg-surface-container border border-outline-variant text-body-sm text-on-surface focus:border-primary focus:ring-1 focus:ring-primary">
+                  <option value="all">All densities</option>
+                  <option value="Low">Low density</option>
+                  <option value="Moderate">Moderate density</option>
+                  <option value="High">High density</option>
+                </select>
+              </div>
+
+              <span id="table-count-label" class="font-body text-body-sm text-on-surface-variant tabular-nums" data-design-text-token="body-sm">Showing 3 of 3 records</span>
+            </div>
+
+            <!-- Data Table -->
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse" id="intersections-table">
+                <thead class="bg-surface-container-low border-b border-outline-variant">
+                  <tr>
+                    <th scope="col" aria-sort="ascending" class="px-4 py-3 font-label text-label-md text-on-surface">
+                      <button type="button" class="sort-btn inline-flex items-center gap-1 hover:text-primary" data-col="0">
+                        <span>ID</span>
+                        <span class="material-symbols-outlined text-[14px]">arrow_upward</span>
+                      </button>
+                    </th>
+                    <th scope="col" aria-sort="none" class="px-4 py-3 font-label text-label-md text-on-surface-variant">
+                      <button type="button" class="sort-btn inline-flex items-center gap-1 hover:text-primary" data-col="1">
+                        <span>Intersection Name</span>
+                        <span class="material-symbols-outlined text-[14px]">unfold_more</span>
+                      </button>
+                    </th>
+                    <th scope="col" aria-sort="none" class="px-4 py-3 font-label text-label-md text-on-surface-variant">Approaches</th>
+                    <th scope="col" aria-sort="none" class="px-4 py-3 font-label text-label-md text-on-surface-variant">Traffic Density</th>
+                    <th scope="col" aria-sort="none" class="px-4 py-3 font-label text-label-md text-on-surface-variant">Current Controller</th>
+                    <th scope="col" aria-sort="none" class="px-4 py-3 font-label text-label-md text-on-surface-variant">Status</th>
+                    <th scope="col" aria-sort="none" class="px-4 py-3 font-label text-label-md text-on-surface-variant">Last Updated</th>
+                    <th scope="col" class="px-4 py-3 font-label text-label-md text-on-surface-variant text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-outline-variant" id="intersections-tbody">
+                  <!-- Row 1: Primary Project SUMO 4-Way Network -->
+                  <tr class="intersection-row hover:bg-surface-container-high transition-colors duration-state-change" data-status="Active" data-density="Moderate">
+                    <td class="px-4 py-3.5 font-mono text-mono-md text-primary tabular-nums">INT-001</td>
+                    <td class="px-4 py-3.5">
+                      <div class="flex flex-col gap-0.5">
+                        <div class="flex items-center gap-2">
+                          <span class="font-body text-body-md text-on-surface font-medium">Four-Way SUMO Network</span>
+                          <span class="px-1.5 py-0.5 rounded-sm bg-primary-container/20 text-primary font-label text-label-sm">Project SUMO</span>
+                        </div>
+                        <span class="font-mono text-mono-sm text-outline">base_4way.net.xml · TLS J0</span>
+                      </div>
+                    </td>
+                    <td class="px-4 py-3.5 font-mono text-mono-md text-on-surface tabular-nums">4 (N/S/E/W)</td>
+                    <td class="px-4 py-3.5">
+                      <span class="px-2 py-0.5 rounded-sm bg-warning-container text-on-warning-container font-label text-label-sm">Moderate</span>
+                    </td>
+                    <td class="px-4 py-3.5 font-body text-body-sm text-on-surface">Fixed-Time (4-Phase)</td>
+                    <td class="px-4 py-3.5">
+                      <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-sm bg-success-container text-on-success-container font-label text-label-sm">
+                        <span class="w-1.5 h-1.5 rounded-full bg-success" aria-hidden="true"></span>Active
+                      </span>
+                    </td>
+                    <td class="px-4 py-3.5 font-mono text-mono-sm text-on-surface-variant tabular-nums">2026-11-25 06:40</td>
+                    <td class="px-4 py-3.5">
+                      <div class="flex items-center justify-end gap-1.5">
+                        <a href="IntersectionDetails.html" title="View Details" aria-label="View details for INT-001" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded bg-surface-container-high text-on-surface border border-outline-variant hover:border-primary font-label text-label-sm">
+                          <span class="material-symbols-outlined text-[15px]">visibility</span>
+                          <span>Details</span>
+                        </a>
+                        <button type="button" class="edit-row-btn inline-flex items-center justify-center w-8 h-8 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container-highest" title="Edit" aria-label="Edit INT-001" data-name="Four-Way SUMO Network" data-net="base_4way.net.xml" data-approaches="4">
+                          <span class="material-symbols-outlined text-[16px]">edit</span>
+                        </button>
+                        <a href="IntersectionDetails.html#signal-config" title="Configure" aria-label="Configure INT-001" class="inline-flex items-center justify-center w-8 h-8 rounded text-on-surface-variant hover:text-primary hover:bg-surface-container-highest">
+                          <span class="material-symbols-outlined text-[16px]">tune</span>
+                        </a>
+                        <button type="button" class="delete-row-btn inline-flex items-center justify-center w-8 h-8 rounded text-on-surface-variant hover:text-error hover:bg-error-container/40" title="Delete" aria-label="Delete INT-001" data-id="INT-001">
+                          <span class="material-symbols-outlined text-[16px]">delete</span>
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+
+                  <!-- Row 2: Illustrative Sample Scenario -->
+                  <tr class="intersection-row hover:bg-surface-container-high transition-colors duration-state-change" data-status="Congested" data-density="High">
+                    <td class="px-4 py-3.5 font-mono text-mono-md text-on-surface-variant tabular-nums">SMP-104</td>
+                    <td class="px-4 py-3.5">
+                      <div class="flex flex-col gap-0.5">
+                        <div class="flex items-center gap-2">
+                          <span class="font-body text-body-md text-on-surface">Arterial Peak Demand</span>
+                          <span class="px-1.5 py-0.5 rounded-sm bg-surface-container-high text-on-surface-variant font-label text-label-sm">Illustrative</span>
+                        </div>
+                        <span class="font-mono text-mono-sm text-outline">sample_peak_demand.net.xml</span>
+                      </div>
+                    </td>
+                    <td class="px-4 py-3.5 font-mono text-mono-md text-on-surface tabular-nums">4 (N/S/E/W)</td>
+                    <td class="px-4 py-3.5">
+                      <span class="px-2 py-0.5 rounded-sm bg-error-container text-on-error-container font-label text-label-sm">High</span>
+                    </td>
+                    <td class="px-4 py-3.5 font-body text-body-sm text-on-surface-variant">GA (NSGA-II)</td>
+                    <td class="px-4 py-3.5">
+                      <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-sm bg-error-container text-on-error-container font-label text-label-sm">
+                        <span class="w-1.5 h-1.5 rounded-full bg-error" aria-hidden="true"></span>Congested
+                      </span>
+                    </td>
+                    <td class="px-4 py-3.5 font-mono text-mono-sm text-on-surface-variant tabular-nums">2026-11-24 18:15</td>
+                    <td class="px-4 py-3.5">
+                      <div class="flex items-center justify-end gap-1.5">
+                        <a href="IntersectionDetails.html" title="View Details" aria-label="View details for SMP-104" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded bg-surface-container-high text-on-surface border border-outline-variant hover:border-primary font-label text-label-sm">
+                          <span class="material-symbols-outlined text-[15px]">visibility</span>
+                          <span>Details</span>
+                        </a>
+                        <button type="button" class="edit-row-btn inline-flex items-center justify-center w-8 h-8 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container-highest" title="Edit" aria-label="Edit SMP-104" data-name="Arterial Peak Demand" data-net="sample_peak_demand.net.xml" data-approaches="4">
+                          <span class="material-symbols-outlined text-[16px]">edit</span>
+                        </button>
+                        <a href="IntersectionDetails.html#signal-config" title="Configure" aria-label="Configure SMP-104" class="inline-flex items-center justify-center w-8 h-8 rounded text-on-surface-variant hover:text-primary hover:bg-surface-container-highest">
+                          <span class="material-symbols-outlined text-[16px]">tune</span>
+                        </a>
+                        <button type="button" class="delete-row-btn inline-flex items-center justify-center w-8 h-8 rounded text-on-surface-variant hover:text-error hover:bg-error-container/40" title="Delete" aria-label="Delete SMP-104" data-id="SMP-104">
+                          <span class="material-symbols-outlined text-[16px]">delete</span>
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+
+                  <!-- Row 3: Illustrative Standby -->
+                  <tr class="intersection-row hover:bg-surface-container-high transition-colors duration-state-change" data-status="Inactive" data-density="Low">
+                    <td class="px-4 py-3.5 font-mono text-mono-md text-on-surface-variant tabular-nums">SMP-109</td>
+                    <td class="px-4 py-3.5">
+                      <div class="flex flex-col gap-0.5">
+                        <div class="flex items-center gap-2">
+                          <span class="font-body text-body-md text-on-surface">Off-Peak Night Baseline</span>
+                          <span class="px-1.5 py-0.5 rounded-sm bg-surface-container-high text-on-surface-variant font-label text-label-sm">Illustrative</span>
+                        </div>
+                        <span class="font-mono text-mono-sm text-outline">sample_offpeak.net.xml</span>
+                      </div>
+                    </td>
+                    <td class="px-4 py-3.5 font-mono text-mono-md text-on-surface tabular-nums">4 (N/S/E/W)</td>
+                    <td class="px-4 py-3.5">
+                      <span class="px-2 py-0.5 rounded-sm bg-success-container text-on-success-container font-label text-label-sm">Low</span>
+                    </td>
+                    <td class="px-4 py-3.5 font-body text-body-sm text-on-surface-variant">Unassigned</td>
+                    <td class="px-4 py-3.5">
+                      <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-sm bg-surface-container-high text-on-surface-variant font-label text-label-sm">
+                        <span class="w-1.5 h-1.5 rounded-full bg-outline" aria-hidden="true"></span>Inactive
+                      </span>
+                    </td>
+                    <td class="px-4 py-3.5 font-mono text-mono-sm text-on-surface-variant tabular-nums">2026-11-22 09:05</td>
+                    <td class="px-4 py-3.5">
+                      <div class="flex items-center justify-end gap-1.5">
+                        <a href="IntersectionDetails.html" title="View Details" aria-label="View details for SMP-109" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded bg-surface-container-high text-on-surface border border-outline-variant hover:border-primary font-label text-label-sm">
+                          <span class="material-symbols-outlined text-[15px]">visibility</span>
+                          <span>Details</span>
+                        </a>
+                        <button type="button" class="edit-row-btn inline-flex items-center justify-center w-8 h-8 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container-highest" title="Edit" aria-label="Edit SMP-109" data-name="Off-Peak Night Baseline" data-net="sample_offpeak.net.xml" data-approaches="4">
+                          <span class="material-symbols-outlined text-[16px]">edit</span>
+                        </button>
+                        <a href="IntersectionDetails.html#signal-config" title="Configure" aria-label="Configure SMP-109" class="inline-flex items-center justify-center w-8 h-8 rounded text-on-surface-variant hover:text-primary hover:bg-surface-container-highest">
+                          <span class="material-symbols-outlined text-[16px]">tune</span>
+                        </a>
+                        <button type="button" class="delete-row-btn inline-flex items-center justify-center w-8 h-8 rounded text-on-surface-variant hover:text-error hover:bg-error-container/40" title="Delete" aria-label="Delete SMP-109" data-id="SMP-109">
+                          <span class="material-symbols-outlined text-[16px]">delete</span>
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <!-- Pagination Footer -->
+            <div class="px-4 py-3 border-t border-outline-variant bg-surface-container-low flex items-center justify-between gap-4">
+              <span class="font-body text-body-sm text-on-surface-variant tabular-nums">Page 1 of 1</span>
+              <div class="flex items-center gap-2">
+                <button type="button" disabled class="px-3 py-1 rounded bg-surface-container border border-outline-variant text-label-md text-on-surface-variant cursor-not-allowed">Prev</button>
+                <button type="button" disabled class="px-3 py-1 rounded bg-surface-container border border-outline-variant text-label-md text-on-surface-variant cursor-not-allowed">Next</button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Add / Edit Intersection Modal -->
+  <dialog id="intersection-modal" data-component-id="modal-standard" data-component-type="modal" data-component-variant="standard" aria-labelledby="modal-int-title" class="m-auto w-full max-w-lg rounded-lg bg-surface-container-high text-on-surface border border-outline-variant p-0 overflow-hidden backdrop:bg-surface/80">
+    <header class="px-6 py-4 border-b border-outline-variant flex items-start justify-between gap-4">
+      <div class="flex flex-col gap-0.5">
+        <h2 id="modal-int-title" class="font-headline text-headline-sm text-on-surface" data-design-text-token="headline-sm">Add intersection</h2>
+        <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Register a SUMO network topology and initial signal phase configuration.</p>
+      </div>
+      <button type="button" id="close-int-modal" aria-label="Close dialog" class="inline-flex items-center justify-center w-8 h-8 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container-highest">
+        <span class="material-symbols-outlined text-[18px]">close</span>
+      </button>
+    </header>
+
+    <form id="intersection-form" class="px-6 py-5 flex flex-col gap-4">
+      <label class="flex flex-col gap-1.5">
+        <span class="font-label text-label-md text-on-surface">Intersection Name <span class="text-error">*</span></span>
+        <input id="modal-int-name" type="text" required placeholder="e.g., Four-Way SUMO Network" class="w-full px-3 py-2 rounded bg-surface-container-low border border-outline-variant text-body-md text-on-surface placeholder:text-outline focus:border-primary focus:ring-1 focus:ring-primary">
+      </label>
+
+      <label class="flex flex-col gap-1.5">
+        <span class="font-label text-label-md text-on-surface">Description</span>
+        <textarea id="modal-int-desc" rows="2" placeholder="Four-way signalized junction with dedicated left-turn bays…" class="w-full px-3 py-2 rounded bg-surface-container-low border border-outline-variant text-body-md text-on-surface placeholder:text-outline focus:border-primary focus:ring-1 focus:ring-primary"></textarea>
+      </label>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <label class="flex flex-col gap-1.5">
+          <span class="font-label text-label-md text-on-surface">SUMO Network File</span>
+          <input id="modal-int-net" type="text" placeholder="base_4way.net.xml" class="w-full px-3 py-2 rounded bg-surface-container-low border border-outline-variant font-mono text-mono-md text-on-surface placeholder:text-outline focus:border-primary focus:ring-1 focus:ring-primary">
+        </label>
+
+        <label class="flex flex-col gap-1.5">
+          <span class="font-label text-label-md text-on-surface">Number of Approaches</span>
+          <select id="modal-int-approaches" class="w-full px-3 py-2 rounded bg-surface-container-low border border-outline-variant text-body-md text-on-surface focus:border-primary focus:ring-1 focus:ring-primary">
+            <option value="4" selected>4 Approaches (N/S/E/W)</option>
+            <option value="3">3 Approaches (T-Junction)</option>
+          </select>
+        </label>
+      </div>
+
+      <label class="flex flex-col gap-1.5">
+        <span class="font-label text-label-md text-on-surface">Signal Configuration</span>
+        <select id="modal-int-signal" class="w-full px-3 py-2 rounded bg-surface-container-low border border-outline-variant text-body-md text-on-surface focus:border-primary focus:ring-1 focus:ring-primary">
+          <option value="fixed">4-Phase Fixed-Time (Webster Baseline)</option>
+          <option value="ga">GA-Optimized Phase Timing</option>
+          <option value="rl">RL Adaptive Controller (TraCI)</option>
+        </select>
+      </label>
+
+      <footer class="pt-4 mt-2 border-t border-outline-variant flex items-center justify-end gap-3">
+        <button type="button" id="cancel-int-modal" class="px-3 py-2 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container-highest font-label text-label-lg">Cancel</button>
+        <button type="submit" class="px-4 py-2 rounded bg-primary-container text-on-primary-container hover:bg-primary hover:text-on-primary font-label text-label-lg">Save intersection</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <!-- Delete Confirmation Alert Modal -->
+  <dialog id="delete-modal" role="alertdialog" data-component-id="modal-alert" data-component-type="modal" data-component-variant="alert" aria-labelledby="delete-modal-title" class="m-auto w-full max-w-md rounded-lg bg-surface-container-high text-on-surface border border-error/40 p-0 overflow-hidden backdrop:bg-surface/80">
+    <header class="px-6 py-4 border-b border-outline-variant flex items-center gap-3">
+      <span class="inline-flex items-center justify-center w-8 h-8 rounded bg-error-container text-on-error-container shrink-0">
+        <span class="material-symbols-outlined text-[18px]">warning</span>
+      </span>
+      <h2 id="delete-modal-title" class="font-headline text-headline-sm text-on-surface">Remove intersection?</h2>
+    </header>
+    <div class="px-6 py-5">
+      <p class="font-body text-body-md text-on-surface-variant">Removing <span id="delete-target-id" class="font-mono text-mono-md text-on-surface">INT-001</span> will unlink its SUMO configuration from future experiments.</p>
+    </div>
+    <footer class="px-6 py-4 bg-surface-container-low border-t border-outline-variant flex items-center justify-end gap-3">
+      <button type="button" id="cancel-delete-modal" class="px-3 py-2 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high font-label text-label-lg">Cancel</button>
+      <button type="button" id="confirm-delete-modal" class="px-4 py-2 rounded bg-error-container text-on-error-container hover:bg-error hover:text-on-error font-label text-label-lg">Delete</button>
+    </footer>
+  </dialog>
+
+  <script>
+    (function () {
+      var drawer = document.getElementById('mobile-nav-drawer');
+      var openBtn = document.getElementById('open-drawer-btn');
+      var closeBtn = document.getElementById('close-drawer-btn');
+      if (drawer && openBtn && closeBtn) {
+        openBtn.addEventListener('click', function () { drawer.showModal(); });
+        closeBtn.addEventListener('click', function () { drawer.close(); });
+        drawer.addEventListener('click', function (e) { if (e.target === drawer) drawer.close(); });
+      }
+
+      var intModal = document.getElementById('intersection-modal');
+      var modalTitle = document.getElementById('modal-int-title');
+      var nameInput = document.getElementById('modal-int-name');
+      var netInput = document.getElementById('modal-int-net');
+      var addBtn = document.getElementById('add-intersection-btn');
+      var closeIntBtn = document.getElementById('close-int-modal');
+      var cancelIntBtn = document.getElementById('cancel-int-modal');
+
+      if (addBtn && intModal) {
+        addBtn.addEventListener('click', function () {
+          modalTitle.textContent = 'Add intersection';
+          nameInput.value = '';
+          netInput.value = '';
+          intModal.showModal();
+        });
+      }
+      if (closeIntBtn) closeIntBtn.addEventListener('click', function () { intModal.close(); });
+      if (cancelIntBtn) cancelIntBtn.addEventListener('click', function () { intModal.close(); });
+
+      document.querySelectorAll('.edit-row-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          modalTitle.textContent = 'Edit intersection';
+          nameInput.value = btn.dataset.name || '';
+          netInput.value = btn.dataset.net || '';
+          intModal.showModal();
+        });
+      });
+
+      var intForm = document.getElementById('intersection-form');
+      if (intForm) {
+        intForm.addEventListener('submit', function (e) {
+          e.preventDefault();
+          intModal.close();
+        });
+      }
+
+      var delModal = document.getElementById('delete-modal');
+      var delTarget = document.getElementById('delete-target-id');
+      document.querySelectorAll('.delete-row-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          delTarget.textContent = btn.dataset.id || 'INT-001';
+          delModal.showModal();
+        });
+      });
+      document.getElementById('cancel-delete-modal').addEventListener('click', function () { delModal.close(); });
+      document.getElementById('confirm-delete-modal').addEventListener('click', function () { delModal.close(); });
+
+      // Client-side search & filter
+      var searchInput = document.getElementById('table-search');
+      var statusFilter = document.getElementById('status-filter');
+      var densityFilter = document.getElementById('density-filter');
+      var rows = document.querySelectorAll('.intersection-row');
+      var countLabel = document.getElementById('table-count-label');
+
+      function filterRows() {
+        var q = (searchInput.value || '').toLowerCase();
+        var st = statusFilter.value;
+        var dn = densityFilter.value;
+        var visible = 0;
+        rows.forEach(function (r) {
+          var text = r.textContent.toLowerCase();
+          var matchQ = text.indexOf(q) !== -1;
+          var matchSt = st === 'all' || r.dataset.status === st;
+          var matchDn = dn === 'all' || r.dataset.density === dn;
+          var show = matchQ && matchSt && matchDn;
+          r.classList.toggle('hidden', !show);
+          if (show) visible++;
+        });
+        countLabel.textContent = 'Showing ' + visible + ' of ' + rows.length + ' records';
+      }
+      [searchInput, statusFilter, densityFilter].forEach(function (el) {
+        if (el) el.addEventListener('input', filterRows);
+      });
+    })();
+  </script>
+
+
+</body></html>

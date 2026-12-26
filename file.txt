@@ -1,0 +1,274 @@
+
+Intelligent-Traffic-Signal-Optimization/
+│
+├── ml-engine/                      # Machine Learning and optimization
+│   ├── src/
+│   │   ├── traffic_ml/
+│   │   │   ├── __init__.py
+│   │   │   ├── config.py
+│   │   │   │
+│   │   │   ├── video_analysis/
+│   │   │   │   ├── __init__.py
+│   │   │   │   ├── video_loader.py
+│   │   │   │   ├── frame_extractor.py
+│   │   │   │   ├── vehicle_detector.py
+│   │   │   │   ├── vehicle_tracker.py
+│   │   │   │   ├── vehicle_counter.py
+│   │   │   │   ├── density_estimator.py
+│   │   │   │   └── visualization.py
+│   │   │   │
+│   │   │   ├── reinforcement_learning/
+│   │   │   │   ├── __init__.py
+│   │   │   │   ├── state_encoder.py
+│   │   │   │   ├── action_space.py
+│   │   │   │   ├── reward_function.py
+│   │   │   │   ├── q_learning_agent.py
+│   │   │   │   ├── training.py
+│   │   │   │   ├── evaluation.py
+│   │   │   │   └── policy_manager.py
+│   │   │   │
+│   │   │   ├── genetic_algorithm/
+│   │   │   │   ├── __init__.py
+│   │   │   │   ├── chromosome.py
+│   │   │   │   ├── population.py
+│   │   │   │   ├── fitness_function.py
+│   │   │   │   ├── selection.py
+│   │   │   │   ├── crossover.py
+│   │   │   │   ├── mutation.py
+│   │   │   │   ├── constraints.py
+│   │   │   │   ├── optimizer.py
+│   │   │   │   └── evaluation.py
+│   │   │   │
+│   │   │   ├── controllers/
+│   │   │   │   ├── __init__.py
+│   │   │   │   ├── base_controller.py
+│   │   │   │   ├── fixed_time_controller.py
+│   │   │   │   ├── rl_controller.py
+│   │   │   │   └── ga_controller.py
+│   │   │   │
+│   │   │   ├── evaluation/
+│   │   │   │   ├── __init__.py
+│   │   │   │   ├── metrics.py
+│   │   │   │   ├── benchmark.py
+│   │   │   │   ├── comparison.py
+│   │   │   │   └── report_generator.py
+│   │   │   │
+│   │   │   └── utils/
+│   │   │       ├── logging_config.py
+│   │   │       ├── random_seed.py
+│   │   │       └── file_utils.py
+│   │   │
+│   ├── scripts/
+│   │   ├── analyze_video.py
+│   │   ├── train_rl.py
+│   │   ├── optimize_ga.py
+│   │   ├── evaluate_controller.py
+│   │   └── compare_controllers.py
+│   │
+│   ├── notebooks/
+│   │   ├── 01_video_exploration.ipynb
+│   │   ├── 02_vehicle_count_validation.ipynb
+│   │   ├── 03_rl_experiments.ipynb
+│   │   └── 04_ga_experiments.ipynb
+│   │
+│   ├── artifacts/
+│   │   ├── rl_policies/
+│   │   ├── detector_models/
+│   │   └── ga_best_plans/
+│   │
+│   ├── tests/
+│   ├── pyproject.toml
+│   └── README.md
+│
+├── backend/                        # FastAPI web server
+│   ├── app/
+│   │   ├── __init__.py
+│   │   ├── main.py
+│   │   ├── dependencies.py
+│   │   │
+│   │   ├── api/
+│   │   │   ├── __init__.py
+│   │   │   └── v1/
+│   │   │       ├── __init__.py
+│   │   │       ├── auth.py
+│   │   │       ├── dashboard.py
+│   │   │       ├── videos.py
+│   │   │       ├── intersections.py
+│   │   │       ├── simulations.py
+│   │   │       ├── rl.py
+│   │   │       ├── genetic_algorithm.py
+│   │   │       ├── experiments.py
+│   │   │       └── reports.py
+│   │   │
+│   │   ├── schemas/
+│   │   │   ├── auth.py
+│   │   │   ├── video.py
+│   │   │   ├── intersection.py
+│   │   │   ├── experiment.py
+│   │   │   └── metrics.py
+│   │   │
+│   │   ├── models/
+│   │   │   ├── user.py
+│   │   │   ├── video.py
+│   │   │   ├── intersection.py
+│   │   │   ├── experiment.py
+│   │   │   └── simulation_metrics.py
+│   │   │
+│   │   ├── services/
+│   │   │   ├── auth_service.py
+│   │   │   ├── video_service.py
+│   │   │   ├── simulation_service.py
+│   │   │   ├── rl_service.py
+│   │   │   ├── ga_service.py
+│   │   │   └── report_service.py
+│   │   │
+│   │   ├── repositories/
+│   │   │   ├── user_repository.py
+│   │   │   ├── video_repository.py
+│   │   │   └── experiment_repository.py
+│   │   │
+│   │   ├── db/
+│   │   │   ├── session.py
+│   │   │   ├── base.py
+│   │   │   └── migrations/
+│   │   │
+│   │   ├── core/
+│   │   │   ├── config.py
+│   │   │   ├── security.py
+│   │   │   └── logging_config.py
+│   │   │
+│   │   └── workers/
+│   │       ├── video_worker.py
+│   │       ├── simulation_worker.py
+│   │       └── training_worker.py
+│   │
+│   ├── tests/
+│   ├── .env.example
+│   ├── requirements.txt
+│   └── README.md
+│
+├── frontend/                       # React web application
+│   ├── public/
+│   │   ├── favicon.svg
+│   │   └── images/
+│   │
+│   ├── src/
+│   │   ├── assets/
+│   │   ├── components/
+│   │   │   ├── common/
+│   │   │   │   ├── Navbar.jsx
+│   │   │   │   ├── Sidebar.jsx
+│   │   │   │   ├── Loader.jsx
+│   │   │   │   ├── ErrorMessage.jsx
+│   │   │   │   └── ConfirmDialog.jsx
+│   │   │   ├── dashboard/
+│   │   │   │   ├── MetricCard.jsx
+│   │   │   │   ├── RecentExperiments.jsx
+│   │   │   │   └── TrafficChart.jsx
+│   │   │   ├── video/
+│   │   │   │   ├── VideoUploader.jsx
+│   │   │   │   ├── VideoPreview.jsx
+│   │   │   │   └── VehicleDetectionOverlay.jsx
+│   │   │   ├── simulation/
+│   │   │   │   ├── IntersectionView.jsx
+│   │   │   │   ├── TrafficLight.jsx
+│   │   │   │   ├── LaneQueue.jsx
+│   │   │   │   └── SimulationControls.jsx
+│   │   │   └── results/
+│   │   │       ├── MetricsTable.jsx
+│   │   │       ├── ControllerComparison.jsx
+│   │   │       └── PerformanceChart.jsx
+│   │   │
+│   │   ├── pages/
+│   │   │   ├── Login.jsx
+│   │   │   ├── Register.jsx
+│   │   │   ├── Dashboard.jsx
+│   │   │   ├── VideoAnalysis.jsx
+│   │   │   ├── Intersections.jsx
+│   │   │   ├── Simulation.jsx
+│   │   │   ├── RLTraining.jsx
+│   │   │   ├── GAOptimization.jsx
+│   │   │   ├── Experiments.jsx
+│   │   │   ├── Comparison.jsx
+│   │   │   └── Reports.jsx
+│   │   │
+│   │   ├── layouts/
+│   │   │   ├── AuthLayout.jsx
+│   │   │   └── DashboardLayout.jsx
+│   │   │
+│   │   ├── hooks/
+│   │   │   ├── useAuth.js
+│   │   │   ├── useExperiments.js
+│   │   │   └── useSimulation.js
+│   │   │
+│   │   ├── services/
+│   │   │   ├── apiClient.js
+│   │   │   ├── authApi.js
+│   │   │   ├── videoApi.js
+│   │   │   ├── simulationApi.js
+│   │   │   ├── experimentApi.js
+│   │   │   └── reportApi.js
+│   │   │
+│   │   ├── context/
+│   │   │   └── AuthContext.jsx
+│   │   ├── utils/
+│   │   │   ├── formatters.js
+│   │   │   └── validation.js
+│   │   ├── App.jsx
+│   │   ├── main.jsx
+│   │   └── index.css
+│   │
+│   ├── .env.example
+│   ├── package.json
+│   ├── vite.config.js
+│   └── README.md
+│
+├── simulation/                     # SUMO simulation files
+│   ├── networks/
+│   │   └── four_way_intersection/
+│   │       ├── intersection.net.xml
+│   │       ├── intersection.sumocfg
+│   │       ├── intersection.nod.xml
+│   │       ├── intersection.edg.xml
+│   │       ├── intersection.con.xml
+│   │       └── traffic_lights.add.xml
+│   │
+│   ├── routes/
+│   │   ├── low_traffic.rou.xml
+│   │   ├── medium_traffic.rou.xml
+│   │   └── high_traffic.rou.xml
+│   │
+│   ├── scenarios/
+│   │   ├── rush_hour.json
+│   │   └── balanced_traffic.json
+│   └── README.md
+│
+├── datasets/
+│   ├── README.md
+│   ├── manifests/
+│   │   └── dataset_sources.csv
+│   ├── samples/
+│   ├── raw/                         # Downloaded files; normally Git-ignored
+│   └── processed/
+│
+├── database/
+│   ├── schema.sql
+│   └── seed.sql
+│
+├── tests/
+│   ├── integration/
+│   ├── end_to_end/
+│   └── performance/
+│
+├── docs/
+│   ├── SRS.md
+│   ├── SDD.md
+│   ├── architecture.md
+│   ├── use_cases.md
+│   ├── api_specification.md
+│   └── test_plan.md
+│
+├── .gitignore
+├── .env.example
+├── README.md
+└── docker-compose.yml              # Optional, later phase

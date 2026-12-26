@@ -1,0 +1,762 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Traffic Intelligence Dashboard — ITSOS</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#B4C5FF',
+        'on-primary': '#002A78',
+        'primary-container': '#2563EB',
+        'on-primary-container': '#FFFFFF',
+        'secondary': '#A3ABC4',
+        'on-secondary': '#131B2E',
+        'secondary-container': '#222A3D',
+        'on-secondary-container': '#DAE2FD',
+        'success': '#34D399',
+        'on-success': '#022C22',
+        'success-container': '#064E3B',
+        'on-success-container': '#A7F3D0',
+        'warning': '#FBBF24',
+        'on-warning': '#451A03',
+        'warning-container': '#78350F',
+        'on-warning-container': '#FDE68A',
+        'error': '#F87171',
+        'on-error': '#450A0A',
+        'error-container': '#7F1D1D',
+        'on-error-container': '#FECACA',
+        'background': '#0B1326',
+        'on-background': '#DAE2FD',
+        'surface': '#0B1326',
+        'surface-container-lowest': '#060E20',
+        'surface-container-low': '#131B2E',
+        'surface-container': '#171F33',
+        'surface-container-high': '#222A3D',
+        'surface-container-highest': '#2D3449',
+        'on-surface': '#DAE2FD',
+        'on-surface-variant': '#A3ABC4',
+        'outline': '#8D90A0',
+        'outline-variant': '#333C52',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '12px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-sm': ['16px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['11px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+
+  <div class="min-h-[1024px] flex bg-surface text-on-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Persistent Left Sidebar (Verbatim from ApplicationShell) -->
+    <aside id="app-sidebar" aria-label="Primary Navigation" class="hidden lg:flex lg:flex-col lg:w-64 lg:shrink-0 min-h-[1024px] bg-surface-container-lowest border-r border-outline-variant" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="h-16 px-5 flex items-center gap-3 border-b border-outline-variant shrink-0">
+        <div class="w-9 h-9 rounded bg-primary-container text-on-primary-container flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined text-[20px]">traffic</span>
+        </div>
+        <div class="flex flex-col min-w-0">
+          <span class="font-headline text-headline-sm text-on-surface tracking-tight" data-design-text-token="headline-sm">ITSOS</span>
+          <span class="font-label text-label-sm text-on-surface-variant truncate" data-design-text-token="label-sm">Signal Optimization</span>
+        </div>
+      </div>
+
+      <nav class="flex-1 px-3 py-4 flex flex-col gap-1 overflow-y-auto">
+        <a href="#dashboard" aria-current="page" class="flex items-center gap-3 px-3 py-2.5 rounded bg-primary-container text-on-primary-container font-label text-label-lg transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">dashboard</span>
+          <span data-design-text-token="label-lg">Dashboard</span>
+        </a>
+        <a href="#intersections" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high font-label text-label-lg transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">hub</span>
+          <span data-design-text-token="label-lg">Intersections</span>
+        </a>
+        <a href="#simulations" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high font-label text-label-lg transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">directions_car</span>
+          <span data-design-text-token="label-lg">Simulations</span>
+        </a>
+        <a href="#video-analysis" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high font-label text-label-lg transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">videocam</span>
+          <span data-design-text-token="label-lg">Video Analysis</span>
+        </a>
+        <a href="#ga-optimization" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high font-label text-label-lg transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">genetics</span>
+          <span data-design-text-token="label-lg">GA Optimization</span>
+        </a>
+        <a href="#rl-training" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high font-label text-label-lg transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">neurology</span>
+          <span data-design-text-token="label-lg">RL Training</span>
+        </a>
+        <a href="#experiments" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high font-label text-label-lg transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">science</span>
+          <span data-design-text-token="label-lg">Experiments</span>
+        </a>
+        <a href="#comparison" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high font-label text-label-lg transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">compare_arrows</span>
+          <span data-design-text-token="label-lg">Comparison</span>
+        </a>
+        <a href="../reports/Reports.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high font-label text-label-lg transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">assessment</span>
+          <span data-design-text-token="label-lg">Reports</span>
+        </a>
+        <a href="../settings/Settings.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high font-label text-label-lg transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">settings</span>
+          <span data-design-text-token="label-lg">Settings</span>
+        </a>
+      </nav>
+
+      <div class="p-3 border-t border-outline-variant shrink-0">
+        <a href="../login/Login.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:text-error hover:bg-error-container/30 font-label text-label-lg transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">logout</span>
+          <span data-design-text-token="label-lg">Logout</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Mobile/Tablet Navigation Drawer -->
+    <dialog id="mobile-nav-drawer" data-component-id="modal-drawer" data-component-type="modal" data-component-variant="drawer" aria-labelledby="mobile-nav-title" class="m-0 h-full max-h-none w-72 bg-surface-container-lowest text-on-surface border-r border-outline-variant p-0 backdrop:bg-surface/80">
+      <header class="h-16 px-4 border-b border-outline-variant flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded bg-primary-container text-on-primary-container flex items-center justify-center">
+            <span class="material-symbols-outlined text-[18px]">traffic</span>
+          </div>
+          <h2 id="mobile-nav-title" class="font-headline text-headline-sm text-on-surface" data-design-text-token="headline-sm">ITSOS</h2>
+        </div>
+        <button type="button" id="close-drawer-btn" aria-label="Close navigation" class="inline-flex items-center justify-center w-8 h-8 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high">
+          <span class="material-symbols-outlined text-[20px]">close</span>
+        </button>
+      </header>
+      <nav class="p-3 flex flex-col gap-1">
+        <a href="#dashboard" class="flex items-center gap-3 px-3 py-2.5 rounded bg-primary-container text-on-primary-container font-label text-label-lg">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">dashboard</span>
+          <span>Dashboard</span>
+        </a>
+        <a href="#intersections" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface font-label text-label-lg">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">hub</span>
+          <span>Intersections</span>
+        </a>
+        <a href="#simulations" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface font-label text-label-lg">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">directions_car</span>
+          <span>Simulations</span>
+        </a>
+        <a href="#video-analysis" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface font-label text-label-lg">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">videocam</span>
+          <span>Video Analysis</span>
+        </a>
+        <a href="#ga-optimization" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface font-label text-label-lg">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">genetics</span>
+          <span>GA Optimization</span>
+        </a>
+        <a href="#rl-training" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface font-label text-label-lg">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">neurology</span>
+          <span>RL Training</span>
+        </a>
+        <a href="#experiments" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface font-label text-label-lg">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">science</span>
+          <span>Experiments</span>
+        </a>
+        <a href="#comparison" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface font-label text-label-lg">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">compare_arrows</span>
+          <span>Comparison</span>
+        </a>
+        <a href="../reports/Reports.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface font-label text-label-lg">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">assessment</span>
+          <span>Reports</span>
+        </a>
+        <a href="../settings/Settings.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface font-label text-label-lg">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">settings</span>
+          <span>Settings</span>
+        </a>
+        <div class="my-2 border-t border-outline-variant"></div>
+        <a href="../login/Login.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:text-error hover:bg-error-container/30 font-label text-label-lg">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">logout</span>
+          <span>Logout</span>
+        </a>
+      </nav>
+    </dialog>
+
+    <!-- Main Workspace Column -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <!-- Top Navigation Bar (Verbatim Shell) -->
+      <header class="sticky top-0 z-20 h-16 px-4 lg:px-6 bg-surface-container-low border-b border-outline-variant flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3 min-w-0">
+          <button type="button" id="open-drawer-btn" aria-label="Open navigation menu" class="lg:hidden inline-flex items-center justify-center w-9 h-9 rounded bg-surface-container text-on-surface-variant border border-outline-variant hover:text-on-surface hover:bg-surface-container-high">
+            <span class="material-symbols-outlined text-[20px]">menu</span>
+          </button>
+          <div class="flex flex-col min-w-0">
+            <nav aria-label="Breadcrumb" class="flex items-center gap-1.5 text-on-surface-variant">
+              <span class="font-label text-label-sm" data-design-text-token="label-sm">ITSOS</span>
+              <span class="font-label text-label-sm text-outline" aria-hidden="true">/</span>
+              <span class="font-label text-label-sm text-primary" data-design-text-token="label-sm">Dashboard</span>
+            </nav>
+            <span class="font-headline text-headline-sm text-on-surface truncate" data-design-text-token="headline-sm">Traffic Intelligence Dashboard</span>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <div class="hidden md:block relative w-64">
+            <span aria-hidden="true" class="material-symbols-outlined text-[18px] text-on-surface-variant absolute left-3 top-1/2 -translate-y-1/2">search</span>
+            <input type="search" placeholder="Search intersections or runs…" aria-label="Search intersections or runs" class="w-full pl-9 pr-3 py-1.5 rounded bg-surface-container border border-outline-variant text-body-sm text-on-surface placeholder:text-outline focus:border-primary focus:ring-1 focus:ring-primary transition-colors duration-state-change">
+          </div>
+
+          <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="System notifications" class="relative inline-flex items-center justify-center w-9 h-9 rounded bg-surface-container text-on-surface-variant border border-outline-variant hover:text-on-surface hover:bg-surface-container-high transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]">notifications</span>
+            <span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-warning" aria-hidden="true"></span>
+          </button>
+
+          <button type="button" class="flex items-center gap-2.5 pl-2 pr-3 py-1.5 rounded bg-surface-container border border-outline-variant hover:bg-surface-container-high transition-colors duration-state-change">
+            <span class="w-7 h-7 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center font-label text-label-sm">ER</span>
+            <div class="hidden sm:flex flex-col items-start text-left">
+              <span class="font-label text-label-md text-on-surface leading-none" data-design-text-token="label-md">Dr. E. Rostova</span>
+              <span class="font-body text-body-sm text-on-surface-variant leading-none mt-0.5" data-design-text-token="body-sm">Traffic Lead</span>
+            </div>
+            <span class="material-symbols-outlined text-[16px] text-on-surface-variant hidden sm:inline-block" aria-hidden="true">expand_more</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Main Dashboard Content -->
+      <main class="flex-1 p-4 lg:p-6 flex flex-col gap-6 max-w-[1440px] w-full mx-auto">
+        <!-- Page Header -->
+        <section class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div class="flex flex-col gap-1">
+            <h1 class="font-headline text-headline-lg text-on-surface" data-design-text-token="headline-lg">Traffic Intelligence Dashboard</h1>
+            <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">
+              Monitor corridor traffic conditions, active SUMO workers, and signal optimization performance.
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3 shrink-0">
+            <label for="date-range-select" class="sr-only">Date and time filter</label>
+            <select id="date-range-select" class="px-3 py-2 rounded bg-surface-container border border-outline-variant text-label-md text-on-surface focus:border-primary focus:ring-1 focus:ring-primary">
+              <option value="1h">Last 1 hour</option>
+              <option value="24h" selected>Last 24 hours</option>
+              <option value="7d">Last 7 days</option>
+            </select>
+
+            <button id="refresh-dashboard-btn" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded bg-surface-container-high text-on-surface border border-outline-variant hover:bg-surface-container-highest focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary transition-colors duration-state-change">
+              <span id="refresh-icon" class="material-symbols-outlined text-[18px]" aria-hidden="true">refresh</span>
+              <span class="font-label text-label-lg" data-design-text-token="label-lg">Refresh</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- Top 4 KPI Cards -->
+        <section aria-label="Key Performance Indicators" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 items-stretch">
+          <!-- KPI 1: Total Intersections -->
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full bg-surface-container border border-outline-variant rounded-md p-5 flex flex-col justify-between gap-4">
+            <header class="flex items-start justify-between gap-3">
+              <div class="flex flex-col gap-0.5">
+                <h2 class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Total Intersections</h2>
+                <p class="font-body text-body-sm text-outline" data-design-text-token="body-sm">4 arterial corridors</p>
+              </div>
+              <span class="inline-flex items-center justify-center w-9 h-9 rounded bg-surface-container-high text-primary border border-outline-variant shrink-0">
+                <span class="material-symbols-outlined text-[20px]">hub</span>
+              </span>
+            </header>
+            <div class="flex items-baseline justify-between gap-2">
+              <span class="font-headline text-headline-lg text-on-surface tabular-nums" data-design-text-token="headline-lg">24</span>
+              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-sm bg-surface-container-high text-on-surface-variant font-label text-label-sm tabular-nums" data-design-text-token="label-sm">+2 this month</span>
+            </div>
+          </article>
+
+          <!-- KPI 2: Active Simulations -->
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full bg-surface-container border border-outline-variant rounded-md p-5 flex flex-col justify-between gap-4">
+            <header class="flex items-start justify-between gap-3">
+              <div class="flex flex-col gap-0.5">
+                <h2 class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Active Simulations</h2>
+                <p class="font-body text-body-sm text-outline" data-design-text-token="body-sm">SUMO v1.20 · TraCI workers</p>
+              </div>
+              <span class="inline-flex items-center justify-center w-9 h-9 rounded bg-surface-container-high text-primary border border-outline-variant shrink-0">
+                <span class="material-symbols-outlined text-[20px]">directions_car</span>
+              </span>
+            </header>
+            <div class="flex items-baseline justify-between gap-2">
+              <span class="font-headline text-headline-lg text-on-surface tabular-nums" data-design-text-token="headline-lg">3</span>
+              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-sm bg-success-container text-on-success-container font-label text-label-sm" data-design-text-token="label-sm">Running</span>
+            </div>
+          </article>
+
+          <!-- KPI 3: Average Vehicle Waiting Time -->
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full bg-surface-container border border-outline-variant rounded-md p-5 flex flex-col justify-between gap-4">
+            <header class="flex items-start justify-between gap-3">
+              <div class="flex flex-col gap-0.5">
+                <h2 class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Avg. Waiting Time</h2>
+                <p class="font-body text-body-sm text-outline" data-design-text-token="body-sm">Vehicle control delay</p>
+              </div>
+              <span class="inline-flex items-center justify-center w-9 h-9 rounded bg-surface-container-high text-success border border-outline-variant shrink-0">
+                <span class="material-symbols-outlined text-[20px]">schedule</span>
+              </span>
+            </header>
+            <div class="flex items-baseline justify-between gap-2">
+              <span class="font-headline text-headline-lg text-on-surface tabular-nums" data-design-text-token="headline-lg">24.8 s</span>
+              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-sm bg-success-container text-on-success-container font-label text-label-sm tabular-nums" data-design-text-token="label-sm">
+                <span class="material-symbols-outlined text-[14px]">trending_down</span>
+                -18.4%
+              </span>
+            </div>
+          </article>
+
+          <!-- KPI 4: Traffic Flow Efficiency -->
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full bg-surface-container border border-outline-variant rounded-md p-5 flex flex-col justify-between gap-4">
+            <header class="flex items-start justify-between gap-3">
+              <div class="flex flex-col gap-0.5">
+                <h2 class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Flow Efficiency</h2>
+                <p class="font-body text-body-sm text-outline" data-design-text-token="body-sm">Throughput vs. saturation</p>
+              </div>
+              <span class="inline-flex items-center justify-center w-9 h-9 rounded bg-surface-container-high text-success border border-outline-variant shrink-0">
+                <span class="material-symbols-outlined text-[20px]">speed</span>
+              </span>
+            </header>
+            <div class="flex items-baseline justify-between gap-2">
+              <span class="font-headline text-headline-lg text-on-surface tabular-nums" data-design-text-token="headline-lg">84.6%</span>
+              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-sm bg-success-container text-on-success-container font-label text-label-sm tabular-nums" data-design-text-token="label-sm">
+                <span class="material-symbols-outlined text-[14px]">trending_up</span>
+                +11.2%
+              </span>
+            </div>
+          </article>
+        </section>
+
+        <!-- SECTION 1: Traffic Overview (Full-width Multi-Series Analytics) -->
+        <section aria-label="Traffic Overview">
+          <article class="bg-surface-container border border-outline-variant rounded-md p-5 flex flex-col gap-5">
+            <header class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-outline-variant pb-4">
+              <div class="flex flex-col gap-0.5">
+                <h2 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Traffic Overview</h2>
+                <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">
+                  Vehicle volume, average waiting time, and corridor flow efficiency trends over time.
+                </p>
+              </div>
+
+              <!-- Legend & Time Window Tabs -->
+              <div class="flex flex-wrap items-center gap-4">
+                <div class="flex items-center gap-4 font-label text-label-sm text-on-surface-variant">
+                  <span class="inline-flex items-center gap-1.5">
+                    <span class="w-2.5 h-2.5 rounded-full bg-primary-container" aria-hidden="true"></span>
+                    Vehicle Count
+                  </span>
+                  <span class="inline-flex items-center gap-1.5">
+                    <span class="w-2.5 h-2.5 rounded-full bg-warning" aria-hidden="true"></span>
+                    Avg. Wait (s)
+                  </span>
+                  <span class="inline-flex items-center gap-1.5">
+                    <span class="w-2.5 h-2.5 rounded-full bg-success" aria-hidden="true"></span>
+                    Flow Trend
+                  </span>
+                </div>
+
+                <div class="inline-flex rounded bg-surface-container-low border border-outline-variant p-0.5" role="group" aria-label="Chart time range">
+                  <button type="button" class="chart-range-btn px-2.5 py-1 rounded-sm font-label text-label-sm text-on-surface-variant hover:text-on-surface" data-range="1h">1H</button>
+                  <button type="button" class="chart-range-btn px-2.5 py-1 rounded-sm font-label text-label-sm bg-primary-container text-on-primary-container" data-range="6h">6H</button>
+                  <button type="button" class="chart-range-btn px-2.5 py-1 rounded-sm font-label text-label-sm text-on-surface-variant hover:text-on-surface" data-range="24h">24H</button>
+                </div>
+              </div>
+            </header>
+
+            <!-- SVG Line Chart Canvas -->
+            <div class="bg-surface-container-low border border-outline-variant rounded p-4 flex flex-col gap-3">
+              <div class="relative w-full h-56">
+                <svg viewBox="0 0 900 200" class="w-full h-full overflow-visible" role="img" aria-label="Traffic analytics line chart showing vehicle count, waiting time, and flow trends">
+                  <!-- Horizontal Gridlines -->
+                  <line x1="40" y1="20" x2="880" y2="20" stroke="#333C52" stroke-dasharray="4 4" stroke-width="1"></line>
+                  <line x1="40" y1="65" x2="880" y2="65" stroke="#333C52" stroke-dasharray="4 4" stroke-width="1"></line>
+                  <line x1="40" y1="110" x2="880" y2="110" stroke="#333C52" stroke-dasharray="4 4" stroke-width="1"></line>
+                  <line x1="40" y1="155" x2="880" y2="155" stroke="#333C52" stroke-dasharray="4 4" stroke-width="1"></line>
+                  <line x1="40" y1="185" x2="880" y2="185" stroke="#434655" stroke-width="1"></line>
+
+                  <!-- Y-Axis Labels -->
+                  <text x="0" y="24" fill="#8D90A0" font-size="11" font-family="JetBrains Mono">2,400</text>
+                  <text x="0" y="69" fill="#8D90A0" font-size="11" font-family="JetBrains Mono">1,800</text>
+                  <text x="0" y="114" fill="#8D90A0" font-size="11" font-family="JetBrains Mono">1,200</text>
+                  <text x="0" y="159" fill="#8D90A0" font-size="11" font-family="JetBrains Mono">600</text>
+
+                  <!-- Series 1: Vehicle Count (Electric Blue) -->
+                  <polyline id="series-vehicles" fill="none" stroke="#2563EB" stroke-width="2.5" points="40,145 145,120 250,82 355,64 460,72 565,52 670,44 775,68 880,86"></polyline>
+                  <!-- Series 2: Flow Trend (Emerald Green) -->
+                  <polyline id="series-flow" fill="none" stroke="#34D399" stroke-width="2" points="40,115 145,104 250,96 355,88 460,78 565,68 670,62 775,58 880,52"></polyline>
+                  <!-- Series 3: Avg. Wait Time (Amber) -->
+                  <polyline id="series-wait" fill="none" stroke="#FBBF24" stroke-width="2" stroke-dasharray="5 3" points="40,138 145,130 250,108 355,95 460,112 565,125 670,132 775,140 880,146"></polyline>
+                </svg>
+              </div>
+              <div class="flex items-center justify-between pl-10 pr-2 font-mono text-mono-sm text-on-surface-variant tabular-nums">
+                <span>06:00</span>
+                <span>07:30</span>
+                <span>09:00</span>
+                <span>10:30</span>
+                <span>12:00</span>
+              </div>
+            </div>
+          </article>
+        </section>
+
+        <!-- SECTION 2 & SECTION 3: Intersection Monitoring + Controller Performance -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+          <!-- SECTION 2: Intersection Monitoring (Schematic Corridor Topology) -->
+          <article data-component-id="card-chart-container" data-component-type="card" data-component-variant="elevated" class="lg:col-span-7 h-full bg-surface-container border border-outline-variant rounded-md p-5 flex flex-col gap-4">
+            <header class="flex flex-wrap items-center justify-between gap-3 border-b border-outline-variant pb-3">
+              <div class="flex flex-col gap-0.5">
+                <h2 class="font-headline text-headline-sm text-on-surface" data-design-text-token="headline-sm">Intersection Monitoring</h2>
+                <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Schematic Corridor Topology (Non-Geographic · Illustrative)</p>
+              </div>
+              <div class="flex items-center gap-3 font-label text-label-sm">
+                <span class="inline-flex items-center gap-1.5 text-success">
+                  <span class="w-2 h-2 rounded-full bg-success" aria-hidden="true"></span>Normal
+                </span>
+                <span class="inline-flex items-center gap-1.5 text-warning">
+                  <span class="w-2 h-2 rounded-full bg-warning" aria-hidden="true"></span>Moderate
+                </span>
+                <span class="inline-flex items-center gap-1.5 text-error">
+                  <span class="w-2 h-2 rounded-full bg-error" aria-hidden="true"></span>Congested
+                </span>
+              </div>
+            </header>
+
+            <!-- Schematic Network Graph -->
+            <div class="bg-surface-container-low border border-outline-variant rounded p-4">
+              <svg viewBox="0 0 600 190" class="w-full h-44" role="img" aria-label="Schematic diagram of six connected traffic intersections and their congestion status">
+                <!-- Arterial Roads -->
+                <line x1="90" y1="55" x2="510" y2="55" stroke="#434655" stroke-width="4"></line>
+                <line x1="90" y1="140" x2="510" y2="140" stroke="#434655" stroke-width="4"></line>
+                <line x1="150" y1="20" x2="150" y2="175" stroke="#333C52" stroke-width="3"></line>
+                <line x1="300" y1="20" x2="300" y2="175" stroke="#333C52" stroke-width="3"></line>
+                <line x1="450" y1="20" x2="450" y2="175" stroke="#333C52" stroke-width="3"></line>
+
+                <!-- Node INT-101 (Normal) -->
+                <circle cx="150" cy="55" r="14" fill="#064E3B" stroke="#34D399" stroke-width="2.5"></circle>
+                <text x="150" y="59" text-anchor="middle" fill="#A7F3D0" font-size="10" font-family="JetBrains Mono" font-weight="600">101</text>
+                <text x="150" y="34" text-anchor="middle" fill="#DAE2FD" font-size="10" font-family="Inter">1st &amp; Pine</text>
+
+                <!-- Node INT-102 (Moderate) -->
+                <circle cx="300" cy="55" r="14" fill="#78350F" stroke="#FBBF24" stroke-width="2.5"></circle>
+                <text x="300" y="59" text-anchor="middle" fill="#FDE68A" font-size="10" font-family="JetBrains Mono" font-weight="600">102</text>
+                <text x="300" y="34" text-anchor="middle" fill="#DAE2FD" font-size="10" font-family="Inter">3rd &amp; Pine</text>
+
+                <!-- Node INT-104 (Congested) -->
+                <circle cx="450" cy="55" r="14" fill="#7F1D1D" stroke="#F87171" stroke-width="2.5"></circle>
+                <text x="450" y="59" text-anchor="middle" fill="#FECACA" font-size="10" font-family="JetBrains Mono" font-weight="600">104</text>
+                <text x="450" y="34" text-anchor="middle" fill="#DAE2FD" font-size="10" font-family="Inter">5th &amp; Pine</text>
+
+                <!-- Node INT-108 (Normal) -->
+                <circle cx="150" cy="140" r="14" fill="#064E3B" stroke="#34D399" stroke-width="2.5"></circle>
+                <text x="150" y="144" text-anchor="middle" fill="#A7F3D0" font-size="10" font-family="JetBrains Mono" font-weight="600">108</text>
+                <text x="150" y="170" text-anchor="middle" fill="#DAE2FD" font-size="10" font-family="Inter">Market &amp; 2nd</text>
+
+                <!-- Node INT-112 (Moderate) -->
+                <circle cx="300" cy="140" r="14" fill="#78350F" stroke="#FBBF24" stroke-width="2.5"></circle>
+                <text x="300" y="144" text-anchor="middle" fill="#FDE68A" font-size="10" font-family="JetBrains Mono" font-weight="600">112</text>
+                <text x="300" y="170" text-anchor="middle" fill="#DAE2FD" font-size="10" font-family="Inter">Broadway &amp; Oak</text>
+
+                <!-- Node INT-115 (Normal) -->
+                <circle cx="450" cy="140" r="14" fill="#064E3B" stroke="#34D399" stroke-width="2.5"></circle>
+                <text x="450" y="144" text-anchor="middle" fill="#A7F3D0" font-size="10" font-family="JetBrains Mono" font-weight="600">115</text>
+                <text x="450" y="170" text-anchor="middle" fill="#DAE2FD" font-size="10" font-family="Inter">5th &amp; Oak</text>
+              </svg>
+            </div>
+
+            <!-- Compact Status Strip -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div class="p-3 rounded bg-surface-container-low border border-outline-variant flex items-center justify-between gap-2">
+                <div class="flex flex-col min-w-0">
+                  <span class="font-mono text-mono-sm text-primary">INT-104</span>
+                  <span class="font-body text-body-sm text-on-surface truncate">5th Ave &amp; Pine St</span>
+                </div>
+                <span class="px-2 py-0.5 rounded-sm bg-error-container text-on-error-container font-label text-label-sm shrink-0">Congested</span>
+              </div>
+              <div class="p-3 rounded bg-surface-container-low border border-outline-variant flex items-center justify-between gap-2">
+                <div class="flex flex-col min-w-0">
+                  <span class="font-mono text-mono-sm text-primary">INT-112</span>
+                  <span class="font-body text-body-sm text-on-surface truncate">Broadway &amp; Oak</span>
+                </div>
+                <span class="px-2 py-0.5 rounded-sm bg-warning-container text-on-warning-container font-label text-label-sm shrink-0">Moderate</span>
+              </div>
+              <div class="p-3 rounded bg-surface-container-low border border-outline-variant flex items-center justify-between gap-2">
+                <div class="flex flex-col min-w-0">
+                  <span class="font-mono text-mono-sm text-primary">INT-108</span>
+                  <span class="font-body text-body-sm text-on-surface truncate">Market St &amp; 2nd</span>
+                </div>
+                <span class="px-2 py-0.5 rounded-sm bg-success-container text-on-success-container font-label text-label-sm shrink-0">Normal</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- SECTION 3: Controller Performance (Fixed-Time vs GA vs RL) -->
+          <article data-component-id="card-chart-container" data-component-type="card" data-component-variant="elevated" class="lg:col-span-5 h-full bg-surface-container border border-outline-variant rounded-md p-5 flex flex-col justify-between gap-5">
+            <header class="flex items-center justify-between gap-3 border-b border-outline-variant pb-3">
+              <div class="flex flex-col gap-0.5">
+                <h2 class="font-headline text-headline-sm text-on-surface" data-design-text-token="headline-sm">Controller Performance</h2>
+                <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Fixed-Time vs. GA vs. RL (Illustrative)</p>
+              </div>
+              <span class="px-2 py-0.5 rounded-sm bg-surface-container-high text-on-surface-variant border border-outline-variant font-label text-label-sm">Sample</span>
+            </header>
+
+            <!-- Bar Chart 1: Waiting Time -->
+            <div class="flex flex-col gap-3">
+              <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Average Waiting Time (s/veh — lower is better)</span>
+              <div class="flex flex-col gap-2.5">
+                <div class="flex items-center gap-3">
+                  <span class="w-24 font-body text-body-sm text-on-surface-variant shrink-0">Fixed-Time</span>
+                  <div class="flex-1 h-6 rounded-sm bg-surface-container-low overflow-hidden">
+                    <div class="h-full w-4/5 bg-warning/80 rounded-sm"></div>
+                  </div>
+                  <span class="w-14 text-right font-mono text-mono-sm text-on-surface tabular-nums">31.4 s</span>
+                </div>
+                <div class="flex items-center gap-3">
+                  <span class="w-24 font-body text-body-sm text-on-surface-variant shrink-0">GA (NSGA-II)</span>
+                  <div class="flex-1 h-6 rounded-sm bg-surface-container-low overflow-hidden">
+                    <div class="h-full w-3/5 bg-primary-container rounded-sm"></div>
+                  </div>
+                  <span class="w-14 text-right font-mono text-mono-sm text-on-surface tabular-nums">24.8 s</span>
+                </div>
+                <div class="flex items-center gap-3">
+                  <span class="w-24 font-body text-body-sm text-on-surface-variant shrink-0">RL (PPO)</span>
+                  <div class="flex-1 h-6 rounded-sm bg-surface-container-low overflow-hidden">
+                    <div class="h-full w-1/2 bg-success/80 rounded-sm"></div>
+                  </div>
+                  <span class="w-14 text-right font-mono text-mono-sm text-on-surface tabular-nums">21.2 s</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Bar Chart 2: Throughput -->
+            <div class="flex flex-col gap-3 pt-2 border-t border-outline-variant">
+              <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Corridor Throughput (veh/hr — higher is better)</span>
+              <div class="flex flex-col gap-2.5">
+                <div class="flex items-center gap-3">
+                  <span class="w-24 font-body text-body-sm text-on-surface-variant shrink-0">Fixed-Time</span>
+                  <div class="flex-1 h-6 rounded-sm bg-surface-container-low overflow-hidden">
+                    <div class="h-full w-3/5 bg-warning/80 rounded-sm"></div>
+                  </div>
+                  <span class="w-16 text-right font-mono text-mono-sm text-on-surface tabular-nums">1,490</span>
+                </div>
+                <div class="flex items-center gap-3">
+                  <span class="w-24 font-body text-body-sm text-on-surface-variant shrink-0">GA (NSGA-II)</span>
+                  <div class="flex-1 h-6 rounded-sm bg-surface-container-low overflow-hidden">
+                    <div class="h-full w-3/4 bg-primary-container rounded-sm"></div>
+                  </div>
+                  <span class="w-16 text-right font-mono text-mono-sm text-on-surface tabular-nums">1,760</span>
+                </div>
+                <div class="flex items-center gap-3">
+                  <span class="w-24 font-body text-body-sm text-on-surface-variant shrink-0">RL (PPO)</span>
+                  <div class="flex-1 h-6 rounded-sm bg-surface-container-low overflow-hidden">
+                    <div class="h-full w-5/6 bg-success/80 rounded-sm"></div>
+                  </div>
+                  <span class="w-16 text-right font-mono text-mono-sm text-on-surface tabular-nums">1,895</span>
+                </div>
+              </div>
+            </div>
+          </article>
+        </section>
+
+        <!-- SECTION 4 & SECTION 5: Recent Experiments + Recent Activity -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+          <!-- SECTION 4: Recent Experiments Table -->
+          <div data-component-id="table-standard" data-component-type="table" data-component-variant="standard" class="lg:col-span-8 bg-surface-container border border-outline-variant rounded-md overflow-hidden flex flex-col">
+            <header class="px-5 py-4 border-b border-outline-variant bg-surface-container-low flex items-center justify-between gap-3">
+              <div class="flex flex-col gap-0.5">
+                <h2 class="font-headline text-headline-sm text-on-surface" data-design-text-token="headline-sm">Recent Experiments</h2>
+                <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Illustrative experiment configurations</p>
+              </div>
+              <a href="#experiments" class="font-label text-label-md text-primary hover:underline">View all</a>
+            </header>
+            <div class="overflow-x-auto flex-1">
+              <table class="w-full text-left border-collapse">
+                <thead class="bg-surface-container-low border-b border-outline-variant">
+                  <tr>
+                    <th scope="col" class="px-4 py-3 font-label text-label-md text-on-surface-variant">Experiment</th>
+                    <th scope="col" class="px-4 py-3 font-label text-label-md text-on-surface-variant">Controller</th>
+                    <th scope="col" class="px-4 py-3 font-label text-label-md text-on-surface-variant">Traffic Scenario</th>
+                    <th scope="col" class="px-4 py-3 font-label text-label-md text-on-surface-variant">Status</th>
+                    <th scope="col" class="px-4 py-3 font-label text-label-md text-on-surface-variant">Date</th>
+                    <th scope="col" class="px-4 py-3 font-label text-label-md text-on-surface-variant text-right">Action</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-outline-variant">
+                  <tr class="hover:bg-surface-container-high transition-colors duration-state-change">
+                    <td class="px-4 py-3 font-mono text-mono-sm text-on-surface">EXP-208 · Peak-AM</td>
+                    <td class="px-4 py-3 font-body text-body-sm text-on-surface-variant">RL (PPO)</td>
+                    <td class="px-4 py-3 font-body text-body-sm text-on-surface-variant">Corridor West · 1,800 v/h</td>
+                    <td class="px-4 py-3">
+                      <span class="px-2 py-0.5 rounded-sm bg-success-container text-on-success-container font-label text-label-sm">Completed</span>
+                    </td>
+                    <td class="px-4 py-3 font-mono text-mono-sm text-on-surface-variant tabular-nums">Nov 25</td>
+                    <td class="px-4 py-3 text-right">
+                      <a href="#exp-208" class="font-label text-label-md text-primary hover:underline">View details</a>
+                    </td>
+                  </tr>
+                  <tr class="hover:bg-surface-container-high transition-colors duration-state-change">
+                    <td class="px-4 py-3 font-mono text-mono-sm text-on-surface">EXP-207 · Arterial-4</td>
+                    <td class="px-4 py-3 font-body text-body-sm text-on-surface-variant">GA (NSGA-II)</td>
+                    <td class="px-4 py-3 font-body text-body-sm text-on-surface-variant">5th &amp; Pine · Incident</td>
+                    <td class="px-4 py-3">
+                      <span class="px-2 py-0.5 rounded-sm bg-surface-container-highest text-primary font-label text-label-sm">Running</span>
+                    </td>
+                    <td class="px-4 py-3 font-mono text-mono-sm text-on-surface-variant tabular-nums">Nov 25</td>
+                    <td class="px-4 py-3 text-right">
+                      <a href="#exp-207" class="font-label text-label-md text-primary hover:underline">View details</a>
+                    </td>
+                  </tr>
+                  <tr class="hover:bg-surface-container-high transition-colors duration-state-change">
+                    <td class="px-4 py-3 font-mono text-mono-sm text-on-surface">EXP-206 · Baseline</td>
+                    <td class="px-4 py-3 font-body text-body-sm text-on-surface-variant">Fixed-Time</td>
+                    <td class="px-4 py-3 font-body text-body-sm text-on-surface-variant">Off-Peak · 920 v/h</td>
+                    <td class="px-4 py-3">
+                      <span class="px-2 py-0.5 rounded-sm bg-warning-container text-on-warning-container font-label text-label-sm">Queued</span>
+                    </td>
+                    <td class="px-4 py-3 font-mono text-mono-sm text-on-surface-variant tabular-nums">Nov 24</td>
+                    <td class="px-4 py-3 text-right">
+                      <a href="#exp-206" class="font-label text-label-md text-primary hover:underline">View details</a>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- SECTION 5: Recent Activity Feed -->
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="lg:col-span-4 h-full bg-surface-container border border-outline-variant rounded-md p-5 flex flex-col gap-4">
+            <header class="flex items-center justify-between gap-2 border-b border-outline-variant pb-3">
+              <h2 class="font-headline text-headline-sm text-on-surface" data-design-text-token="headline-sm">Recent Activity</h2>
+              <span class="font-label text-label-sm text-outline">Sample log</span>
+            </header>
+            <ul class="flex flex-col gap-4">
+              <li class="flex items-start gap-3">
+                <span class="w-8 h-8 rounded bg-surface-container-high text-primary border border-outline-variant flex items-center justify-center shrink-0">
+                  <span class="material-symbols-outlined text-[16px]">directions_car</span>
+                </span>
+                <div class="flex flex-col gap-0.5 min-w-0">
+                  <span class="font-label text-label-md text-on-surface">SUMO simulation dispatched</span>
+                  <span class="font-body text-body-sm text-on-surface-variant">Corridor West · Seed 42 · 3,600 s</span>
+                  <span class="font-mono text-mono-sm text-outline tabular-nums">10 mins ago</span>
+                </div>
+              </li>
+              <li class="flex items-start gap-3">
+                <span class="w-8 h-8 rounded bg-surface-container-high text-success border border-outline-variant flex items-center justify-center shrink-0">
+                  <span class="material-symbols-outlined text-[16px]">videocam</span>
+                </span>
+                <div class="flex flex-col gap-0.5 min-w-0">
+                  <span class="font-label text-label-md text-on-surface">Video vehicle tracking ready</span>
+                  <span class="font-body text-body-sm text-on-surface-variant">INT-104_cam_north.mp4 · YOLOv8</span>
+                  <span class="font-mono text-mono-sm text-outline tabular-nums">42 mins ago</span>
+                </div>
+              </li>
+              <li class="flex items-start gap-3">
+                <span class="w-8 h-8 rounded bg-surface-container-high text-warning border border-outline-variant flex items-center justify-center shrink-0">
+                  <span class="material-symbols-outlined text-[16px]">genetics</span>
+                </span>
+                <div class="flex flex-col gap-0.5 min-w-0">
+                  <span class="font-label text-label-md text-on-surface">GA phase timing generation #50</span>
+                  <span class="font-body text-body-sm text-on-surface-variant">NSGA-II population converged</span>
+                  <span class="font-mono text-mono-sm text-outline tabular-nums">2 hrs ago</span>
+                </div>
+              </li>
+            </ul>
+          </article>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var drawer = document.getElementById('mobile-nav-drawer');
+      var openBtn = document.getElementById('open-drawer-btn');
+      var closeBtn = document.getElementById('close-drawer-btn');
+      if (drawer && openBtn && closeBtn) {
+        openBtn.addEventListener('click', function () { drawer.showModal(); });
+        closeBtn.addEventListener('click', function () { drawer.close(); });
+        drawer.addEventListener('click', function (e) { if (e.target === drawer) drawer.close(); });
+      }
+
+      var rangeBtns = document.querySelectorAll('.chart-range-btn');
+      var vehiclesLine = document.getElementById('series-vehicles');
+      var presets = {
+        '1h': '40,130 145,112 250,95 355,84 460,92 565,78 670,70 775,82 880,90',
+        '6h': '40,145 145,120 250,82 355,64 460,72 565,52 670,44 775,68 880,86',
+        '24h': '40,160 145,140 250,90 355,58 460,65 565,48 670,54 775,80 880,115'
+      };
+      rangeBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          rangeBtns.forEach(function (b) {
+            b.className = 'chart-range-btn px-2.5 py-1 rounded-sm font-label text-label-sm text-on-surface-variant hover:text-on-surface';
+          });
+          btn.className = 'chart-range-btn px-2.5 py-1 rounded-sm font-label text-label-sm bg-primary-container text-on-primary-container';
+          if (vehiclesLine && presets[btn.dataset.range]) {
+            vehiclesLine.setAttribute('points', presets[btn.dataset.range]);
+          }
+        });
+      });
+
+      var refreshBtn = document.getElementById('refresh-dashboard-btn');
+      var refreshIcon = document.getElementById('refresh-icon');
+      if (refreshBtn && refreshIcon) {
+        refreshBtn.addEventListener('click', function () {
+          refreshIcon.classList.add('animate-spin');
+          setTimeout(function () { refreshIcon.classList.remove('animate-spin'); }, 600);
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>
