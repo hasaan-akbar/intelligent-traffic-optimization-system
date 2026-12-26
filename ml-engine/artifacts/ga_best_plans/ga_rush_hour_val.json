@@ -1,0 +1,19 @@
+{
+  "scenario": "rush_hour",
+  "g_ns": 24,
+  "g_ew": 10,
+  "fitness": -21.02217523384911,
+  "population_size": 8,
+  "generations": 6,
+  "seeds": [
+    1,
+    2
+  ],
+  "end_time": 900.0,
+  "seed": 42,
+  "crossover_rate": 0.8,
+  "mutation_rate": 0.15,
+  "mutation_sigma": 5.0,
+  "elitism_count": 2,
+  "tournament_k": 3
+}

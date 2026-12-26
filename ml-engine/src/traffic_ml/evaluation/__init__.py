@@ -1,0 +1,81 @@
+"""Evaluation, benchmarking, statistical comparison, and reporting package."""
+
+from __future__ import annotations
+
+from traffic_ml.evaluation.benchmark import (
+    EpisodeResult,
+    make_factory,
+    print_summary,
+    results_to_rows,
+    run_benchmark,
+    run_episode,
+    save_results_csv,
+    summarize,
+)
+from traffic_ml.evaluation.comparison import (
+    CONTROLLER_LABELS,
+    CONTROLLER_ORDER,
+    METRIC_SPECS,
+    GroupStats,
+    MetricSpec,
+    PairwiseComparison,
+    aggregate_results,
+    compare_pair,
+    compare_to_baseline,
+    compute_improvement_pct,
+    generate_interpretation,
+    load_results_csv,
+    save_comparison_csv,
+    save_summary_csv,
+)
+from traffic_ml.evaluation.metrics import (
+    ApproachObservation,
+    EpisodeMetrics,
+    LaneObservation,
+    MetricsCollector,
+    SignalObservation,
+    TrafficMonitor,
+    TrafficSnapshot,
+    VehicleObservation,
+    VehicleRecord,
+)
+from traffic_ml.evaluation.report_generator import (
+    generate_charts,
+    generate_pdf_report,
+)
+
+__all__ = [
+    "ApproachObservation",
+    "CONTROLLER_LABELS",
+    "CONTROLLER_ORDER",
+    "EpisodeMetrics",
+    "EpisodeResult",
+    "GroupStats",
+    "LaneObservation",
+    "METRIC_SPECS",
+    "MetricSpec",
+    "MetricsCollector",
+    "PairwiseComparison",
+    "SignalObservation",
+    "TrafficMonitor",
+    "TrafficSnapshot",
+    "VehicleObservation",
+    "VehicleRecord",
+    "aggregate_results",
+    "compare_pair",
+    "compare_to_baseline",
+    "compute_improvement_pct",
+    "generate_charts",
+    "generate_interpretation",
+    "generate_pdf_report",
+    "load_results_csv",
+    "make_factory",
+    "print_summary",
+    "results_to_rows",
+    "run_benchmark",
+    "run_episode",
+    "save_comparison_csv",
+    "save_results_csv",
+    "save_summary_csv",
+    "summarize",
+]

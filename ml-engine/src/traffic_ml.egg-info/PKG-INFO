@@ -1,0 +1,31 @@
+Metadata-Version: 2.4
+Name: traffic-ml
+Version: 0.1.0
+Summary: Intelligent Traffic Signal Optimization using Computer Vision, Reinforcement Learning and Genetic Algorithms
+Requires-Python: <3.14,>=3.13
+Description-Content-Type: text/markdown
+Requires-Dist: numpy<3.0,>=2.1
+Requires-Dist: pandas<4.0,>=2.2
+Requires-Dist: scipy>=1.15
+Requires-Dist: scikit-learn>=1.6
+Requires-Dist: matplotlib>=3.10
+Requires-Dist: seaborn>=0.13
+Requires-Dist: PyYAML>=6.0
+Requires-Dist: tqdm>=4.67
+Requires-Dist: python-dotenv>=1.0
+Provides-Extra: vision
+Requires-Dist: opencv-python>=4.10; extra == "vision"
+Requires-Dist: ultralytics>=8.3; extra == "vision"
+Requires-Dist: torch>=2.7; extra == "vision"
+Requires-Dist: torchvision>=0.22; extra == "vision"
+Provides-Extra: rl
+Requires-Dist: gymnasium<2.0,>=1.0; extra == "rl"
+Requires-Dist: stable-baselines3<3.0,>=2.6; extra == "rl"
+Requires-Dist: tensorboard>=2.19; extra == "rl"
+Provides-Extra: sumo
+Requires-Dist: traci==1.28.0; extra == "sumo"
+Requires-Dist: sumolib==1.28.0; extra == "sumo"
+Provides-Extra: dev
+Requires-Dist: pytest>=8.0; extra == "dev"
+Requires-Dist: pytest-cov>=6.0; extra == "dev"
+Requires-Dist: ruff>=0.11; extra == "dev"

@@ -1,0 +1,19 @@
+{
+  "settings_version": "0.0.8",
+  "datasets_dir": "D:\\My Items\\mydocx\\6th semester\\All Labs\\ML Fundamentals Lab\\Project\\datasets",
+  "weights_dir": "D:\\My Items\\mydocx\\6th semester\\All Labs\\ML Fundamentals Lab\\Project\\Intelligent-Traffic-Signal-Optimization\\weights",
+  "runs_dir": "D:\\My Items\\mydocx\\6th semester\\All Labs\\ML Fundamentals Lab\\Project\\Intelligent-Traffic-Signal-Optimization\\runs",
+  "uuid": "25634ee87168d469a7004881f71012df768acc104fbb95abd966e19d1deec8fc",
+  "sync": true,
+  "api_key": "",
+  "openai_api_key": "",
+  "clearml": true,
+  "comet": true,
+  "dvc": true,
+  "mlflow": true,
+  "raytune": true,
+  "tensorboard": false,
+  "wandb": false,
+  "vscode_msg": true,
+  "openvino_msg": true
+}

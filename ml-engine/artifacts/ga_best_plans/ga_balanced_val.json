@@ -1,0 +1,19 @@
+{
+  "scenario": "balanced",
+  "g_ns": 28,
+  "g_ew": 31,
+  "fitness": -42.67322222222222,
+  "population_size": 8,
+  "generations": 6,
+  "seeds": [
+    1,
+    2
+  ],
+  "end_time": 900.0,
+  "seed": 42,
+  "crossover_rate": 0.8,
+  "mutation_rate": 0.15,
+  "mutation_sigma": 5.0,
+  "elitism_count": 2,
+  "tournament_k": 3
+}

@@ -1,0 +1,14 @@
+{
+  "scenario": "high",
+  "g_ns": 10,
+  "g_ew": 10,
+  "fitness": -5.999444444444444,
+  "population_size": 12,
+  "generations": 10,
+  "seeds": [
+    1,
+    2,
+    3
+  ],
+  "end_time": 1200.0
+}
