@@ -1,0 +1,98 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --itsos-primary: #b4c5ff;
+  --itsos-on-primary: #002a78;
+  --itsos-primary-container: #2563eb;
+  --itsos-on-primary-container: #ffffff;
+  --itsos-secondary: #a3abc4;
+  --itsos-on-secondary: #131b2e;
+  --itsos-secondary-container: #222a3d;
+  --itsos-on-secondary-container: #dae2fd;
+  --itsos-success: #34d399;
+  --itsos-on-success: #022c22;
+  --itsos-success-container: #064e3b;
+  --itsos-on-success-container: #a7f3d0;
+  --itsos-warning: #fbbf24;
+  --itsos-on-warning: #451a03;
+  --itsos-warning-container: #78350f;
+  --itsos-on-warning-container: #fde68a;
+  --itsos-error: #f87171;
+  --itsos-on-error: #450a0a;
+  --itsos-error-container: #7f1d1d;
+  --itsos-on-error-container: #fecaca;
+  --itsos-surface: #0b1326;
+  --itsos-surface-lowest: #060e20;
+  --itsos-surface-low: #131b2e;
+  --itsos-surface-container: #171f33;
+  --itsos-surface-high: #222a3d;
+  --itsos-surface-highest: #2d3449;
+  --itsos-on-surface: #dae2fd;
+  --itsos-on-surface-variant: #a3abc4;
+  --itsos-outline: #8d90a0;
+  --itsos-outline-variant: #333c52;
+  color-scheme: dark;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    min-height: 100%;
+    background-color: var(--itsos-surface);
+    color: var(--itsos-on-surface);
+  }
+
+  body {
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    margin: 0;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--itsos-primary);
+    outline-offset: 2px;
+  }
+
+  /* Subtle dark-mode scrollbars matching the ITSOS command center palette */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--itsos-outline-variant) var(--itsos-surface-lowest);
+  }
+}
+
+/* Material Symbols icon alignment from Stitch design system */
+.material-symbols-outlined {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  line-height: 1 !important;
+  box-sizing: content-box;
+  overflow: hidden;
+  white-space: nowrap;
+  direction: ltr;
+  vertical-align: middle;
+  font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 20;
+}
+
+@layer utilities {
+  .itsos-card {
+    @apply bg-surface-container border border-outline-variant rounded-md;
+  }
+
+  .itsos-input {
+    @apply w-full rounded bg-surface-container-low border border-outline-variant text-body-md text-on-surface placeholder:text-outline hover:border-outline focus:border-primary focus:ring-1 focus:ring-primary transition-colors duration-state-change;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
