@@ -2,6 +2,8 @@ import { createApp } from './app.js';
 import { checkDatabaseConnection, closePool } from './config/database.js';
 import { env } from './config/env.js';
 import { ensureStorageDirectories } from './config/paths.js';
+import { recoverStaleJobs } from './modules/ml-engine/jobs.repository.js';
+import { defaultProcessManager } from './modules/ml-engine/pythonProcessManager.js';
 import { logger } from './utils/logger.js';
 
 async function bootstrap() {
@@ -20,6 +22,10 @@ async function bootstrap() {
       port: env.DB_PORT,
       database: env.DB_NAME,
     });
+    const recovered = await recoverStaleJobs();
+    if (recovered > 0) {
+      logger.warn('Recovered stale background jobs from previous server run', { count: recovered });
+    }
   }
 
   const app = createApp();
@@ -33,9 +39,10 @@ async function bootstrap() {
 
   async function shutdown(signal) {
     logger.info('Graceful shutdown initiated', { signal });
+    defaultProcessManager.terminateAll();
     server.close(async () => {
       await closePool();
-      logger.info('HTTP server and MySQL pool closed');
+      logger.info('HTTP server, ML child processes, and MySQL pool closed');
       process.exit(0);
     });
   }

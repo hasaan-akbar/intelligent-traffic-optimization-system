@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Bar,
   BarChart,
@@ -13,10 +13,16 @@ import {
 } from 'recharts';
 import { DangerButton, PrimaryButton, SecondaryButton } from '../components/common/Button';
 import { DataTable } from '../components/common/DataTable';
+import { EmptyState } from '../components/common/EmptyState';
+import { ErrorMessage } from '../components/common/ErrorMessage';
+import { Loader } from '../components/common/Loader';
 import { PageHeader } from '../components/common/PageHeader';
 import { IllustrativeBadge, StatusBadge } from '../components/common/StatusBadge';
 import { VideoPreview } from '../components/video/VideoPreview';
 import { VideoUploader } from '../components/video/VideoUploader';
+import { useAuth } from '../hooks/useAuth';
+import { simulationApi } from '../services/simulationApi';
+import { videoApi } from '../services/videoApi';
 import { formatDuration, formatPercent } from '../utils/formatters';
 import { SAMPLE_VIDEO_RECORDS } from '../utils/videoFixtures';
 
@@ -34,17 +40,163 @@ function TimelineTooltip({ active, payload, label }) {
   );
 }
 
-export default function VideoAnalysis() {
-  const [history, setHistory] = useState(SAMPLE_VIDEO_RECORDS);
-  const [activeVideo, setActiveVideo] = useState(SAMPLE_VIDEO_RECORDS[0]);
+const EMPTY_VIDEO_METRICS = {
+  total: 0,
+  cars: 0,
+  motorcycles: 0,
+  buses: 0,
+  trucks: 0,
+  densityLevel: 'N/A',
+  densityValue: 0,
+  nsThroughCount: 0,
+  nsThroughPct: 0,
+  ewTurnsCount: 0,
+  ewTurnsPct: 0,
+};
+
+function mapApiVideo(row, analysis = null) {
+  if (!row) return null;
+  const countsObj = analysis?.vehicle_counts?.detections_by_class || {};
+  const cars = Number(countsObj.car || 0);
+  const motorcycles = Number(countsObj.motorcycle || 0);
+  const buses = Number(countsObj.bus || 0);
+  const trucks = Number(countsObj.truck || 0);
+  const totalDetections = analysis?.total_frame_detections ?? 0;
+  const totalVehicles = analysis
+    ? Number(analysis.unique_tracked_vehicles ?? totalDetections ?? cars + motorcycles + buses + trucks)
+    : 0;
+  const rawLevel = analysis?.traffic_level || null;
+  const densityLevel =
+    rawLevel === 'HIGH'
+      ? 'High'
+      : rawLevel === 'MEDIUM'
+        ? 'Moderate'
+        : rawLevel === 'LOW'
+          ? 'Low'
+          : 'N/A';
+
+  return {
+    dbId: row.id,
+    id: row.code || String(row.id),
+    name: row.original_name || 'Untitled video',
+    uploadDate: row.created_at ? String(row.created_at).slice(0, 10) : '—',
+    durationSeconds: Number(row.duration_seconds ?? 0),
+    fps: Number(row.fps ?? 0),
+    resolution: row.resolution || '—',
+    sizeBytes: Number(row.size_bytes ?? 0),
+    status: row.status || 'READY',
+    isSample: Boolean(row.is_sample),
+    errorMessage: row.error_message || null,
+    hasAnalysis: Boolean(analysis),
+    metrics: analysis
+      ? {
+          total: totalVehicles,
+          cars,
+          motorcycles,
+          buses,
+          trucks,
+          densityLevel,
+          densityValue: Number(analysis.density_score ?? analysis.avg_vehicles_per_frame ?? 0),
+          nsThroughCount: 0,
+          nsThroughPct: 0,
+          ewTurnsCount: 0,
+          ewTurnsPct: 0,
+        }
+      : { ...EMPTY_VIDEO_METRICS },
+    summary: analysis
+      ? {
+          totalVehicles,
+          avgVehiclesPerFrame: Number(analysis.avg_vehicles_per_frame ?? 0),
+          trafficDensity: rawLevel || 'LOW',
+          confidence: Number(analysis.confidence_threshold ?? 0.25),
+          framesProcessed: Number(analysis.frames_processed ?? 0),
+          vehicleClasses: Object.entries(countsObj).map(([cls, count]) => ({
+            type: cls,
+            count: Number(count),
+            color: '#60A5FA',
+          })),
+        }
+      : {
+          totalVehicles: 0,
+          avgVehiclesPerFrame: 0,
+          trafficDensity: 'N/A',
+          confidence: 0,
+          framesProcessed: 0,
+          vehicleClasses: [],
+        },
+    timeline: [],
+    directionalCounts: [],
+    detections: [],
+  };
+}
+
+export default function VideoAnalysis({ pollIntervalMs = 2500 } = {}) {
+  const auth = useAuth();
+  const isLive = Boolean(auth?.isLiveMode && auth?.isAuthenticated);
+
+  const [history, setHistory] = useState(() => (isLive ? [] : SAMPLE_VIDEO_RECORDS));
+  const [activeVideo, setActiveVideo] = useState(() => (isLive ? null : SAMPLE_VIDEO_RECORDS[0]));
   const [uploadedObjectUrl, setUploadedObjectUrl] = useState(null);
-  const [uploadProgress, setUploadProgress] = useState(100);
-  const [analysisStatus, setAnalysisStatus] = useState('COMPLETED');
+  const [uploadProgress, setUploadProgress] = useState(() => (isLive ? 0 : 100));
+  const [analysisStatus, setAnalysisStatus] = useState(() => (isLive ? 'READY' : 'COMPLETED'));
   const [validationError, setValidationError] = useState('');
   const [actionBanner, setActionBanner] = useState(null);
+  const [apiError, setApiError] = useState('');
+  const [isLoadingVideos, setIsLoadingVideos] = useState(false);
+  const [activeJobId, setActiveJobId] = useState(null);
+  const [isCancelling, setIsCancelling] = useState(false);
 
   const analysisTimerRef = useRef(null);
+  const pollInFlightRef = useRef(false);
+  const isMountedRef = useRef(true);
   const resultsSectionRef = useRef(null);
+
+  useEffect(() => {
+    isMountedRef.current = true;
+    return () => {
+      isMountedRef.current = false;
+    };
+  }, []);
+
+  const loadLiveVideos = useCallback(async () => {
+    if (!isLive) return;
+    setIsLoadingVideos(true);
+    setApiError('');
+    try {
+      const data = await videoApi.listVideos({ limit: 50 });
+      const items = Array.isArray(data?.items) ? data.items : [];
+      const mapped = items.map((v) => mapApiVideo(v)).filter(Boolean);
+      setHistory(mapped);
+      if (mapped.length > 0) {
+        let initial = mapped[0];
+        if (initial.dbId) {
+          try {
+            const detail = await videoApi.getVideo(initial.dbId);
+            if (detail) {
+              initial = mapApiVideo(detail, detail.latest_analysis || null) || initial;
+            }
+          } catch {
+            // Keep list metadata if detail lookup fails
+          }
+        }
+        setActiveVideo((prev) => (prev && prev.dbId ? prev : initial));
+        setAnalysisStatus(initial.status || 'READY');
+      } else {
+        setActiveVideo(null);
+        setAnalysisStatus('READY');
+      }
+    } catch (err) {
+      setApiError(err?.detail || err?.message || 'Unable to load videos from the backend.');
+    } finally {
+      setIsLoadingVideos(false);
+    }
+  }, [isLive]);
+
+  useEffect(() => {
+    if (isLive) {
+      loadLiveVideos();
+    }
+  }, [isLive, loadLiveVideos]);
 
   useEffect(() => {
     return () => {
@@ -62,7 +214,7 @@ export default function VideoAnalysis() {
     }
   };
 
-  const handleFileValidated = (file) => {
+  const handleFileValidated = async (file) => {
     stopDemoTimer();
     if (uploadedObjectUrl && typeof URL.revokeObjectURL === 'function') {
       URL.revokeObjectURL(uploadedObjectUrl);
@@ -71,6 +223,32 @@ export default function VideoAnalysis() {
     const nextUrl =
       typeof URL.createObjectURL === 'function' ? URL.createObjectURL(file) : null;
     setUploadedObjectUrl(nextUrl);
+
+    if (isLive) {
+      setValidationError('');
+      setApiError('');
+      setUploadProgress(0);
+      setAnalysisStatus('UPLOADING');
+      try {
+        const created = await videoApi.uploadVideo(file, {
+          onProgress: (pct) => setUploadProgress(pct),
+        });
+        const mapped = mapApiVideo(created);
+        setActiveVideo(mapped);
+        setHistory((prev) => [mapped, ...prev]);
+        setUploadProgress(100);
+        setAnalysisStatus(mapped.status || 'READY');
+        setActionBanner({
+          tone: 'success',
+          message: `Uploaded "${mapped.name}" (${mapped.id}) to the ITSOS backend. Click Start Analysis to run YOLOv11 vehicle detection.`,
+        });
+      } catch (err) {
+        setUploadProgress(0);
+        setAnalysisStatus('FAILED');
+        setValidationError(err?.detail || err?.message || 'Video upload failed.');
+      }
+      return;
+    }
 
     const newRecord = {
       ...SAMPLE_VIDEO_RECORDS[0],
@@ -91,7 +269,7 @@ export default function VideoAnalysis() {
     });
   };
 
-  const handleSelectSample = (sampleId) => {
+  const handleSelectSample = async (sampleId) => {
     stopDemoTimer();
     const found = history.find((item) => item.id === sampleId);
     if (!found) return;
@@ -100,15 +278,120 @@ export default function VideoAnalysis() {
       setUploadedObjectUrl(null);
     }
     setValidationError('');
+    setActionBanner(null);
+
+    if (isLive && found.dbId) {
+      try {
+        const detail = await videoApi.getVideo(found.dbId);
+        const mapped = mapApiVideo(detail, detail.latest_analysis || null);
+        setActiveVideo(mapped);
+        setAnalysisStatus(mapped.status);
+        setUploadProgress(100);
+      } catch (err) {
+        setApiError(err?.detail || err?.message || 'Unable to load video details.');
+      }
+      return;
+    }
+
     setActiveVideo(found);
     setUploadProgress(100);
     setAnalysisStatus('COMPLETED');
-    setActionBanner(null);
   };
 
-  const handleStartAnalysis = () => {
+  const handleStartAnalysis = async () => {
     if (!activeVideo) return;
+    if (isLive && (analysisStatus === 'PROCESSING' || activeJobId)) return;
     stopDemoTimer();
+
+    if (isLive && activeVideo.dbId) {
+      setApiError('');
+      setAnalysisStatus('PROCESSING');
+      setUploadProgress(15);
+      setActionBanner({
+        tone: 'warning',
+        message: `Submitting YOLOv11 analysis job for ${activeVideo.name}…`,
+      });
+      try {
+        const job = await videoApi.analyzeVideo(activeVideo.dbId, {
+          confidence: 0.25,
+          frame_skip: 2,
+        });
+        if (!isMountedRef.current) return;
+        setActiveJobId(job.job_id);
+        setActionBanner({
+          tone: 'warning',
+          message: `Background job ${job.job_id} queued (${job.status}). Polling backend for completion…`,
+        });
+
+        const targetVideoDbId = activeVideo.dbId;
+        stopDemoTimer();
+        analysisTimerRef.current = setInterval(async () => {
+          if (pollInFlightRef.current) return;
+          pollInFlightRef.current = true;
+          try {
+            const jobState = await simulationApi.getJob(job.job_id);
+            if (!isMountedRef.current) return;
+            setUploadProgress(jobState.progress_pct || 10);
+
+            if (jobState.status === 'QUEUED') {
+              setActionBanner({
+                tone: 'warning',
+                message: `Background job ${job.job_id} queued (QUEUED). Waiting for ML Engine worker…`,
+              });
+            } else if (jobState.status === 'RUNNING') {
+              setActionBanner({
+                tone: 'warning',
+                message: `Background job ${job.job_id} is RUNNING on the ML Engine (CPU-based YOLOv11 inference may take several minutes for long videos)…`,
+              });
+            } else if (jobState.status === 'COMPLETED') {
+              stopDemoTimer();
+              setActiveJobId(null);
+              const detail = await videoApi.getVideo(targetVideoDbId);
+              if (!isMountedRef.current) return;
+              const mapped = mapApiVideo(detail, detail?.latest_analysis || null);
+              if (mapped) {
+                setActiveVideo(mapped);
+                setHistory((prev) => prev.map((v) => (v.dbId === mapped.dbId ? mapped : v)));
+                setActionBanner({
+                  tone: 'success',
+                  message: `Analysis complete for ${mapped.name}. Density: ${mapped.summary.trafficDensity}.`,
+                });
+              }
+              setUploadProgress(100);
+              setAnalysisStatus('COMPLETED');
+            } else if (jobState.status === 'FAILED') {
+              stopDemoTimer();
+              setActiveJobId(null);
+              setAnalysisStatus('FAILED');
+              setApiError(jobState.error_message || 'Video analysis job failed.');
+            } else if (jobState.status === 'CANCELLED') {
+              stopDemoTimer();
+              setActiveJobId(null);
+              setAnalysisStatus('CANCELLED');
+              setActionBanner({
+                tone: 'neutral',
+                message: `Background job ${job.job_id} was cancelled.`,
+              });
+            }
+          } catch (pollErr) {
+            if (!isMountedRef.current) return;
+            stopDemoTimer();
+            setActiveJobId(null);
+            setAnalysisStatus('FAILED');
+            setApiError(pollErr?.detail || pollErr?.message || 'Failed to poll analysis job status.');
+          } finally {
+            pollInFlightRef.current = false;
+          }
+        }, pollIntervalMs);
+      } catch (err) {
+        if (!isMountedRef.current) return;
+        setActiveJobId(null);
+        setAnalysisStatus('FAILED');
+        setApiError(err?.detail || err?.message || 'Unable to start video analysis job.');
+      }
+      return;
+    }
+
     setAnalysisStatus('PROCESSING');
     setUploadProgress(20);
     setActionBanner({
@@ -140,7 +423,67 @@ export default function VideoAnalysis() {
     }, 350);
   };
 
-  const handleCancelAnalysis = () => {
+  const handleCancelAnalysis = async () => {
+    if (isLive && activeJobId) {
+      if (isCancelling) return;
+      setIsCancelling(true);
+      setApiError('');
+      try {
+        await simulationApi.cancelJob(activeJobId);
+        if (!isMountedRef.current) return;
+        stopDemoTimer();
+        const cancelledId = activeJobId;
+        setActiveJobId(null);
+        setAnalysisStatus('CANCELLED');
+        setActionBanner({
+          tone: 'neutral',
+          message: `Cancelled background analysis job ${cancelledId}.`,
+        });
+      } catch (err) {
+        if (!isMountedRef.current) return;
+        if (err?.status === 409 || err?.errorCode === 'JOB_NOT_CANCELLABLE') {
+          stopDemoTimer();
+          const targetJobId = activeJobId;
+          setActiveJobId(null);
+          try {
+            const jobState = await simulationApi.getJob(targetJobId);
+            if (!isMountedRef.current) return;
+            if (jobState?.status === 'COMPLETED' && activeVideo?.dbId) {
+              const detail = await videoApi.getVideo(activeVideo.dbId);
+              const mapped = mapApiVideo(detail, detail?.latest_analysis || null);
+              if (mapped) {
+                setActiveVideo(mapped);
+                setHistory((prev) => prev.map((v) => (v.dbId === mapped.dbId ? mapped : v)));
+              }
+              setUploadProgress(100);
+              setAnalysisStatus('COMPLETED');
+              setActionBanner({
+                tone: 'success',
+                message: `Job ${targetJobId} had already completed before cancellation. Loaded final results.`,
+              });
+            } else {
+              setAnalysisStatus(jobState?.status || 'FAILED');
+              setActionBanner({
+                tone: 'neutral',
+                message: err?.detail || `Job ${targetJobId} is already in a terminal state.`,
+              });
+            }
+          } catch {
+            setAnalysisStatus('COMPLETED');
+            setActionBanner({
+              tone: 'neutral',
+              message: err?.detail || 'Job has already finished and could not be cancelled.',
+            });
+          }
+        } else {
+          setApiError(err?.detail || err?.message || 'Unable to cancel analysis job. Polling continues.');
+        }
+      } finally {
+        if (isMountedRef.current) setIsCancelling(false);
+      }
+      return;
+    }
+
     stopDemoTimer();
     setAnalysisStatus('READY');
     setUploadProgress(100);
@@ -151,27 +494,35 @@ export default function VideoAnalysis() {
   };
 
   const handleViewResults = () => {
+    if (!activeVideo) return;
     resultsSectionRef.current?.scrollIntoView?.({ behavior: 'smooth' });
     setActionBanner({
       tone: 'primary',
-      message: `Viewing illustrative sample counts and timeline for ${activeVideo.name}.`,
+      message: isLive
+        ? `Viewing analysis metrics for ${activeVideo.name}.`
+        : `Viewing illustrative sample counts and timeline for ${activeVideo.name}.`,
     });
   };
 
   const handleExportResults = () => {
+    if (!activeVideo) return;
     setActionBanner({
       tone: 'success',
-      message: `Prepared illustrative CSV/JSON preview export for ${activeVideo.name} (frontend demo action — backend export connects via /api/reports).`,
+      message: isLive
+        ? `Use the Reports page to export official CSV or PDF reports for ${activeVideo.name}.`
+        : `Prepared illustrative CSV/JSON preview export for ${activeVideo.name} (frontend demo action — backend export connects via /api/reports).`,
     });
   };
 
-  const m = activeVideo.metrics;
+  const m = activeVideo?.metrics ?? EMPTY_VIDEO_METRICS;
+  const timelineData = Array.isArray(activeVideo?.timeline) ? activeVideo.timeline : [];
+  const detectionsList = Array.isArray(activeVideo?.detections) ? activeVideo.detections : [];
   const classChartData = useMemo(
     () => [
-      { name: 'Cars', count: m.cars, color: '#2563EB' },
-      { name: 'Moto', count: m.motorcycles, color: '#FBBF24' },
-      { name: 'Trucks', count: m.trucks, color: '#F87171' },
-      { name: 'Buses', count: m.buses, color: '#34D399' },
+      { name: 'Cars', count: m.cars ?? 0, color: '#2563EB' },
+      { name: 'Moto', count: m.motorcycles ?? 0, color: '#FBBF24' },
+      { name: 'Trucks', count: m.trucks ?? 0, color: '#F87171' },
+      { name: 'Buses', count: m.buses ?? 0, color: '#34D399' },
     ],
     [m]
   );
@@ -183,16 +534,28 @@ export default function VideoAnalysis() {
       key: 'durationSeconds',
       label: 'Duration',
       mono: true,
-      render: (row) => formatDuration(row.durationSeconds),
+      render: (row) => formatDuration(row?.durationSeconds ?? 0),
     },
     {
       key: 'status',
       label: 'Status',
       render: (row) => (
         <StatusBadge
-          status={row.status}
-          label={row.isSample ? 'Completed (Sample)' : 'Completed (Preview)'}
-          tone="success"
+          status={row?.status || 'READY'}
+          label={
+            isLive
+              ? row?.status || 'READY'
+              : row?.isSample
+                ? 'Completed (Sample)'
+                : 'Completed (Preview)'
+          }
+          tone={
+            row?.status === 'FAILED'
+              ? 'error'
+              : row?.status === 'PROCESSING'
+                ? 'warning'
+                : 'success'
+          }
         />
       ),
     },
@@ -200,7 +563,7 @@ export default function VideoAnalysis() {
       key: 'detected',
       label: 'Detected Vehicles',
       mono: true,
-      render: (row) => row.metrics.total,
+      render: (row) => row?.metrics?.total ?? 0,
     },
     {
       key: 'actions',
@@ -223,14 +586,19 @@ export default function VideoAnalysis() {
       {/* Page Header + Action Controls */}
       <PageHeader
         title="Traffic Video Analysis"
-        illustrative
+        illustrative={!isLive}
         illustrativeLabel="Illustrative CV preview"
-        description="Upload MP4 traffic videos or select sample clips to preview frame annotation and vehicle count workflows. Detections shown are illustrative sample overlays — no live OpenCV/YOLO inference has executed."
+        description={
+          isLive
+            ? 'Upload MP4 traffic videos to run YOLOv11 vehicle detection and traffic density estimation on the ITSOS backend.'
+            : 'Upload MP4 traffic videos or select sample clips to preview frame annotation and vehicle count workflows. Detections shown are illustrative sample overlays — no live OpenCV/YOLO inference has executed.'
+        }
         actions={
           <>
             <PrimaryButton
               size="sm"
               icon="play_arrow"
+              disabled={!activeVideo}
               loading={analysisStatus === 'PROCESSING'}
               onClick={handleStartAnalysis}
             >
@@ -239,20 +607,30 @@ export default function VideoAnalysis() {
             <DangerButton
               size="sm"
               icon="cancel"
-              disabled={analysisStatus !== 'PROCESSING'}
+              disabled={analysisStatus !== 'PROCESSING' || isCancelling}
               onClick={handleCancelAnalysis}
             >
-              Cancel Analysis
+              {isCancelling ? 'Cancelling…' : 'Cancel Analysis'}
             </DangerButton>
-            <SecondaryButton size="sm" icon="analytics" onClick={handleViewResults}>
+            <SecondaryButton size="sm" icon="analytics" disabled={!activeVideo} onClick={handleViewResults}>
               View Results
             </SecondaryButton>
-            <SecondaryButton size="sm" icon="download" onClick={handleExportResults}>
+            <SecondaryButton size="sm" icon="download" disabled={!activeVideo} onClick={handleExportResults}>
               Export Results
             </SecondaryButton>
           </>
         }
       />
+
+      {/* API Error Banner */}
+      {apiError ? (
+        <ErrorMessage
+          variant="banner"
+          title="Video Analysis API error"
+          message={apiError}
+          onRetry={isLive ? loadLiveVideos : undefined}
+        />
+      ) : null}
 
       {/* Action / Analysis Status Banner */}
       {actionBanner ? (
@@ -296,12 +674,24 @@ export default function VideoAnalysis() {
         </div>
 
         <div className="lg:col-span-8">
-          <VideoPreview
-            videoName={activeVideo.name}
-            videoUrl={uploadedObjectUrl}
-            durationSeconds={activeVideo.durationSeconds}
-            detections={activeVideo.detections}
-          />
+          {isLive && isLoadingVideos ? (
+            <div className="bg-surface-container border border-outline-variant rounded-md p-10 flex items-center justify-center min-h-[280px]">
+              <Loader label="Loading uploaded traffic videos…" />
+            </div>
+          ) : isLive && !activeVideo ? (
+            <EmptyState
+              icon="videocam"
+              title="No traffic videos uploaded yet"
+              description="Upload an MP4 traffic clip using the panel on the left to run YOLOv11 vehicle detection and traffic density analysis."
+            />
+          ) : (
+            <VideoPreview
+              videoName={activeVideo?.name || 'No video selected'}
+              videoUrl={uploadedObjectUrl}
+              durationSeconds={activeVideo?.durationSeconds ?? 0}
+              detections={detectionsList}
+            />
+          )}
         </div>
       </section>
 
@@ -398,8 +788,13 @@ export default function VideoAnalysis() {
             role="img"
             aria-label="Line chart of vehicle count and traffic density over video timeline"
           >
-            <ResponsiveContainer width="100%" height="100%">
-              <LineChart data={activeVideo.timeline} margin={{ top: 6, right: 12, left: 0, bottom: 2 }}>
+            {timelineData.length === 0 ? (
+              <div className="h-full flex items-center justify-center text-body-sm text-on-surface-variant text-center px-4">
+                No per-interval timeline data available yet. Upload and analyze a video to inspect aggregate vehicle counts and density.
+              </div>
+            ) : (
+              <ResponsiveContainer width="100%" height="100%">
+                <LineChart data={timelineData} margin={{ top: 6, right: 12, left: 0, bottom: 2 }}>
                 <CartesianGrid stroke="#333C52" strokeDasharray="4 4" vertical={false} />
                 <XAxis
                   dataKey="bin"
@@ -436,6 +831,7 @@ export default function VideoAnalysis() {
                 />
               </LineChart>
             </ResponsiveContainer>
+            )}
           </div>
         </article>
 
@@ -501,7 +897,10 @@ export default function VideoAnalysis() {
       <section aria-label="Video Analysis History">
         <DataTable
           title="Analysis History"
-          subtitle="Illustrative records"
+          subtitle={isLive ? 'Uploaded videos' : 'Illustrative records'}
+          loading={isLoadingVideos}
+          emptyTitle="No analyzed videos yet"
+          emptyDescription="Upload an MP4 traffic video above to populate your analysis history."
           columns={historyColumns}
           data={history}
         />

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { DangerButton, PrimaryButton, SecondaryButton } from '../components/common/Button';
 import { DataTable } from '../components/common/DataTable';
 import { ErrorMessage } from '../components/common/ErrorMessage';
@@ -6,6 +6,8 @@ import { FormField, getInputClasses } from '../components/common/FormField';
 import { PageHeader } from '../components/common/PageHeader';
 import { IllustrativeBadge, StatusBadge } from '../components/common/StatusBadge';
 import { PerformanceChart } from '../components/results/PerformanceChart';
+import { useAuth } from '../hooks/useAuth';
+import { simulationApi } from '../services/simulationApi';
 import { formatNumber } from '../utils/formatters';
 import {
   GA_CONVERGENCE_SAMPLE,
@@ -60,6 +62,9 @@ function validateGaForm(config) {
 }
 
 export default function GAOptimization() {
+  const auth = useAuth();
+  const isLive = Boolean(auth?.isLiveMode && auth?.isAuthenticated);
+
   const [config, setConfig] = useState(GA_DEFAULT_CONFIG);
   const [formErrors, setFormErrors] = useState({});
   const [status, setStatus] = useState('idle'); // idle | running | paused | completed | failed
@@ -68,12 +73,46 @@ export default function GAOptimization() {
   const [metrics, setMetrics] = useState(GA_DEFAULT_METRICS);
   const [convergenceData, setConvergenceData] = useState(GA_CONVERGENCE_SAMPLE);
   const [activeRunLabel, setActiveRunLabel] = useState('');
+  const [liveRuns, setLiveRuns] = useState([]);
+  const [apiError, setApiError] = useState('');
+  const [activeJobId, setActiveJobId] = useState(null);
+  const pollRef = useRef(null);
+
+  const loadLiveGaRuns = useCallback(async () => {
+    if (!isLive) return;
+    setApiError('');
+    try {
+      const data = await simulationApi.listGaRuns({ limit: 50 });
+      const items = data?.items || [];
+      setLiveRuns(items);
+      if (items.length > 0) {
+        const latest = items[0];
+        setActiveRunLabel(`${latest.code} (${latest.is_pretrained_artifact ? 'Phase 5 Verified Artifact' : 'Experiment Run'})`);
+        if (latest.best_g_ns && latest.best_g_ew) {
+          setTimingPlan({
+            ...GA_DEFAULT_TIMING_PLAN,
+            nsGreen: Number(latest.best_g_ns),
+            ewGreen: Number(latest.best_g_ew),
+          });
+        }
+      }
+    } catch (err) {
+      setApiError(err?.detail || err?.message || 'Unable to load GA optimization runs.');
+    }
+  }, [isLive]);
+
+  useEffect(() => {
+    if (isLive) loadLiveGaRuns();
+    return () => {
+      if (pollRef.current) clearInterval(pollRef.current);
+    };
+  }, [isLive, loadLiveGaRuns]);
 
   const totalGenerations = Math.max(1, Number(config.generations) || 50);
 
-  // Isolated frontend-only demo timer when status === 'running'
+  // Isolated frontend-only demo timer when status === 'running' (disabled in live API mode)
   useEffect(() => {
-    if (status !== 'running') return undefined;
+    if (isLive || status !== 'running') return undefined;
     const timer = setInterval(() => {
       setCurrentGeneration((prev) => {
         const step = Math.max(1, Math.round(totalGenerations / 10));
@@ -86,7 +125,7 @@ export default function GAOptimization() {
       });
     }, 900);
     return () => clearInterval(timer);
-  }, [status, totalGenerations]);
+  }, [isLive, status, totalGenerations]);
 
   const progressPercent = useMemo(() => {
     if (status === 'idle') return 0;
@@ -120,10 +159,51 @@ export default function GAOptimization() {
     }
   };
 
-  const handleStart = () => {
+  const handleStart = async () => {
     const check = validateGaForm(config);
     setFormErrors(check.errors);
     if (!check.valid) return;
+
+    if (isLive) {
+      setApiError('');
+      setStatus('running');
+      try {
+        const job = await simulationApi.submitGaOptimization({
+          scenario: config.scenario || 'balanced',
+          population_size: Number(config.populationSize) || 12,
+          generations: Number(config.generations) || 10,
+          mutation_rate: Number(config.mutationRate) || 0.15,
+          crossover_rate: Number(config.crossoverRate) || 0.8,
+          end_time: Number(config.simulationDuration) || 1200,
+        });
+        setActiveJobId(job.job_id);
+        setActiveRunLabel(`Live Job ${job.job_id.slice(0, 8)} (${job.status})`);
+        if (pollRef.current) clearInterval(pollRef.current);
+        pollRef.current = setInterval(async () => {
+          try {
+            const jobState = await simulationApi.getJob(job.job_id);
+            if (jobState.status === 'COMPLETED') {
+              clearInterval(pollRef.current);
+              setStatus('completed');
+              setCurrentGeneration(totalGenerations);
+              await loadLiveGaRuns();
+            } else if (jobState.status === 'FAILED' || jobState.status === 'CANCELLED') {
+              clearInterval(pollRef.current);
+              setStatus('failed');
+              setApiError(jobState.error_message || `GA job ${jobState.status.toLowerCase()}.`);
+            }
+          } catch (pollErr) {
+            clearInterval(pollRef.current);
+            setStatus('failed');
+            setApiError(pollErr?.detail || pollErr?.message || 'Failed to poll GA job status.');
+          }
+        }, 3000);
+      } catch (err) {
+        setStatus('failed');
+        setApiError(err?.detail || err?.message || 'Unable to submit GA optimization job.');
+      }
+      return;
+    }
 
     setActiveRunLabel('');
     setConvergenceData(GA_CONVERGENCE_SAMPLE);
@@ -147,7 +227,18 @@ export default function GAOptimization() {
     setStatus('running');
   };
 
-  const handleStop = () => {
+  const handleStop = async () => {
+    if (isLive && activeJobId) {
+      if (pollRef.current) clearInterval(pollRef.current);
+      try {
+        await simulationApi.cancelJob(activeJobId);
+      } catch {
+        // ignore
+      }
+      setStatus('idle');
+      setActiveJobId(null);
+      return;
+    }
     if (status !== 'running' && status !== 'paused') return;
     setCurrentGeneration(totalGenerations);
     setStatus('completed');

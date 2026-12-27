@@ -1,7 +1,8 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { PrimaryButton, SecondaryButton } from '../components/common/Button';
 import { ConfirmDialog } from '../components/common/ConfirmDialog';
 import { DataTable } from '../components/common/DataTable';
+import { ErrorMessage } from '../components/common/ErrorMessage';
 import { FormField, getInputClasses } from '../components/common/FormField';
 import { PageHeader } from '../components/common/PageHeader';
 import { SearchInput } from '../components/common/SearchInput';
@@ -9,6 +10,8 @@ import { IllustrativeBadge, StatusBadge } from '../components/common/StatusBadge
 import { MetricCard } from '../components/dashboard/MetricCard';
 import { IntersectionView } from '../components/simulation/IntersectionView';
 import { TrafficLight } from '../components/simulation/TrafficLight';
+import { useAuth } from '../hooks/useAuth';
+import { simulationApi } from '../services/simulationApi';
 import { formatControllerLabel } from '../utils/formatters';
 import {
   DEFAULT_FOUR_WAY_APPROACHES,
@@ -503,19 +506,66 @@ function IntersectionDetailsView({ intersection, onBack, onEdit }) {
   );
 }
 
+function mapApiIntersection(row) {
+  return {
+    dbId: row.id,
+    id: row.code,
+    name: row.name,
+    description: row.description || '',
+    networkConfigPath: row.network_config_path,
+    netFile: row.net_file,
+    tlsId: row.tls_id || 'C',
+    approachesCount: row.approaches_count || 4,
+    density: row.density || 'Moderate',
+    controllerType: row.controller_type || 'fixed_time',
+    status: row.status || 'Active',
+    lastUpdated: row.updated_at ? String(row.updated_at).replace('T', ' ').slice(0, 16) : '—',
+    isProjectSumo: Boolean(row.is_project_sumo),
+    isIllustrative: false,
+    speedLimit: row.speed_limit || '13.89 m/s (50 km/h)',
+    phases: Array.isArray(row.phase_config) && row.phase_config.length > 0 ? row.phase_config : DEFAULT_FOUR_WAY_PHASES,
+    approaches: Array.isArray(row.approaches_config) && row.approaches_config.length > 0 ? row.approaches_config : DEFAULT_FOUR_WAY_APPROACHES,
+  };
+}
+
 export default function Intersections() {
-  const [intersections, setIntersections] = useState(INITIAL_INTERSECTIONS);
+  const auth = useAuth();
+  const isLive = Boolean(auth?.isLiveMode && auth?.isAuthenticated);
+
+  const [intersections, setIntersections] = useState(() => (isLive ? [] : INITIAL_INTERSECTIONS));
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
   const [densityFilter, setDensityFilter] = useState('all');
   const [sortBy, setSortBy] = useState('id');
   const [sortDirection, setSortDirection] = useState('asc');
   const [currentPage, setCurrentPage] = useState(1);
+  const [apiLoading, setApiLoading] = useState(false);
+  const [apiError, setApiError] = useState('');
 
   const [selectedId, setSelectedId] = useState(null);
   const [modalOpen, setModalOpen] = useState(false);
   const [editingItem, setEditingItem] = useState(null);
   const [deleteTarget, setDeleteTarget] = useState(null);
+
+  const loadLiveIntersections = useCallback(async () => {
+    if (!isLive) return;
+    setApiLoading(true);
+    setApiError('');
+    try {
+      const data = await simulationApi.listIntersections({ limit: 100 });
+      setIntersections((data?.items || []).map(mapApiIntersection));
+    } catch (err) {
+      setApiError(err?.detail || err?.message || 'Unable to load intersections from the backend.');
+    } finally {
+      setApiLoading(false);
+    }
+  }, [isLive]);
+
+  useEffect(() => {
+    if (isLive) {
+      loadLiveIntersections();
+    }
+  }, [isLive, loadLiveIntersections]);
 
   const selectedIntersection = useMemo(
     () => intersections.find((item) => item.id === selectedId) || null,
@@ -584,10 +634,50 @@ export default function Intersections() {
     setModalOpen(true);
   };
 
-  const handleSaveIntersection = (payload) => {
-    const nowLabel = '2026-11-25 12:00';
+  const handleSaveIntersection = async (payload) => {
     const fileName = payload.networkConfigPath.split(/[\\/]/).pop() || payload.networkConfigPath;
 
+    if (isLive) {
+      setApiError('');
+      try {
+        if (editingItem) {
+          const updated = await simulationApi.updateIntersection(editingItem.dbId || editingItem.id, {
+            name: payload.name,
+            description: payload.description,
+            network_config_path: payload.networkConfigPath,
+            net_file: fileName,
+            controller_type: payload.controllerType,
+            status: payload.status,
+            density: payload.density,
+          });
+          setIntersections((prev) =>
+            prev.map((item) => (item.id === editingItem.id ? mapApiIntersection(updated) : item))
+          );
+        } else {
+          const code = `INT-${String(Date.now()).slice(-4)}`;
+          const created = await simulationApi.createIntersection({
+            code,
+            name: payload.name,
+            description: payload.description,
+            network_config_path: payload.networkConfigPath,
+            net_file: fileName,
+            controller_type: payload.controllerType,
+            status: payload.status,
+            density: payload.density,
+            phase_config: DEFAULT_FOUR_WAY_PHASES,
+            approaches_config: DEFAULT_FOUR_WAY_APPROACHES,
+          });
+          setIntersections((prev) => [mapApiIntersection(created), ...prev]);
+        }
+        setModalOpen(false);
+        setEditingItem(null);
+      } catch (err) {
+        setApiError(err?.detail || err?.message || 'Unable to save intersection.');
+      }
+      return;
+    }
+
+    const nowLabel = '2026-11-25 12:00';
     if (editingItem) {
       setIntersections((prev) =>
         prev.map((item) =>
@@ -634,8 +724,21 @@ export default function Intersections() {
     setEditingItem(null);
   };
 
-  const handleConfirmDelete = () => {
+  const handleConfirmDelete = async () => {
     if (!deleteTarget) return;
+    if (isLive) {
+      setApiError('');
+      try {
+        await simulationApi.deleteIntersection(deleteTarget.dbId || deleteTarget.id);
+        setIntersections((prev) => prev.filter((item) => item.id !== deleteTarget.id));
+        if (selectedId === deleteTarget.id) setSelectedId(null);
+      } catch (err) {
+        setApiError(err?.detail || err?.message || 'Unable to delete intersection.');
+      } finally {
+        setDeleteTarget(null);
+      }
+      return;
+    }
     setIntersections((prev) => prev.filter((item) => item.id !== deleteTarget.id));
     if (selectedId === deleteTarget.id) {
       setSelectedId(null);
@@ -790,6 +893,15 @@ export default function Intersections() {
             }
           />
 
+          {apiError ? (
+            <ErrorMessage
+              variant="banner"
+              title="Intersection API error"
+              message={apiError}
+              onRetry={isLive ? loadLiveIntersections : undefined}
+            />
+          ) : null}
+
           {/* 4 Summary Cards */}
           <section
             aria-label="Intersection Summary Metrics"
@@ -833,6 +945,7 @@ export default function Intersections() {
             <DataTable
               columns={columns}
               data={paginatedRows}
+              loading={apiLoading}
               sortBy={sortBy}
               sortDirection={sortDirection}
               onSort={handleSort}

@@ -3,6 +3,7 @@ import { constants as fsConstants } from 'node:fs';
 import { checkDatabaseConnection } from '../../config/database.js';
 import { PATHS } from '../../config/paths.js';
 import { sendSuccess } from '../../utils/response.js';
+import { checkPythonRuntimeHealth } from '../ml-engine/pythonHealth.service.js';
 
 async function checkAccess(targetPath, mode) {
   try {
@@ -15,21 +16,23 @@ async function checkAccess(targetPath, mode) {
 
 export function createHealthController({
   dbChecker = checkDatabaseConnection,
+  pythonHealthChecker = checkPythonRuntimeHealth,
   paths = PATHS,
 } = {}) {
   return async function getHealth(_req, res, next) {
     try {
-      const [dbStatus, pythonAvailable, uploadsWritable, jobsWritable, reportsWritable] =
+      const [dbStatus, pythonHealth, uploadsWritable, jobsWritable, reportsWritable] =
         await Promise.all([
           dbChecker(),
-          checkAccess(paths.pythonExecutable, fsConstants.F_OK),
+          pythonHealthChecker(),
           checkAccess(paths.uploadsVideosDir, fsConstants.W_OK),
           checkAccess(paths.jobsDir, fsConstants.W_OK),
           checkAccess(paths.reportsDir, fsConstants.W_OK),
         ]);
 
       const storageReady = uploadsWritable && jobsWritable && reportsWritable;
-      const allHealthy = dbStatus.connected && pythonAvailable && storageReady;
+      const pythonReady = Boolean(pythonHealth?.ready);
+      const allHealthy = dbStatus.connected && pythonReady && storageReady;
 
       const payload = {
         status: allHealthy ? 'ok' : 'degraded',
@@ -37,7 +40,13 @@ export function createHealthController({
         timestamp: new Date().toISOString(),
         dependencies: {
           database: dbStatus.connected ? 'connected' : 'disconnected',
-          python_ml_runtime: pythonAvailable ? 'available' : 'missing',
+          python_ml_runtime: pythonReady ? 'available' : 'unavailable',
+          ml_engine: {
+            ready: pythonReady,
+            python_version: pythonHealth?.python_version ?? null,
+            traffic_ml_importable: Boolean(pythonHealth?.traffic_ml_importable),
+            sumo_available: Boolean(pythonHealth?.sumo_available),
+          },
           storage: {
             ready: storageReady,
             uploads_videos: uploadsWritable,

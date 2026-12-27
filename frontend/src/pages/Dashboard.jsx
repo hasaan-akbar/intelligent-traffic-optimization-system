@@ -1,13 +1,16 @@
-import { useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useOutletContext } from 'react-router-dom';
 import { Bar, BarChart, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { SecondaryButton } from '../components/common/Button';
 import { EmptyState } from '../components/common/EmptyState';
+import { ErrorMessage } from '../components/common/ErrorMessage';
 import { PageHeader } from '../components/common/PageHeader';
 import { IllustrativeBadge, StatusBadge } from '../components/common/StatusBadge';
 import { MetricCard } from '../components/dashboard/MetricCard';
 import { RecentExperiments } from '../components/dashboard/RecentExperiments';
 import { TrafficChart } from '../components/dashboard/TrafficChart';
+import { useAuth } from '../hooks/useAuth';
+import { experimentApi } from '../services/experimentApi';
 import {
   CONTROLLER_PERFORMANCE_BENCHMARKS,
   DASHBOARD_DATE_OPTIONS,
@@ -308,6 +311,8 @@ function RecentActivityCard({ activities = [] }) {
 }
 
 export default function Dashboard() {
+  const auth = useAuth();
+  const isLive = Boolean(auth?.isLiveMode && auth?.isAuthenticated);
   const outletContext = useOutletContext() || {};
   const searchQuery = outletContext.searchQuery || '';
   const setSearchQuery = outletContext.setSearchQuery;
@@ -316,12 +321,133 @@ export default function Dashboard() {
   const [chartRange, setChartRange] = useState('6h');
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [refreshCount, setRefreshCount] = useState(0);
+  const [liveOverview, setLiveOverview] = useState(null);
+  const [liveError, setLiveError] = useState('');
 
-  const activeKpis = DASHBOARD_KPIS_BY_RANGE[dateRange] || DASHBOARD_KPIS_BY_RANGE['24h'];
+  const fetchLiveDashboard = useCallback(async (selectedRange) => {
+    if (!isLive) return;
+    setIsRefreshing(true);
+    setLiveError('');
+    try {
+      const data = await experimentApi.getDashboardOverview({
+        range: selectedRange === '24h' ? '24h' : selectedRange === '7d' ? '7d' : selectedRange === '30d' ? '30d' : 'all',
+      });
+      setLiveOverview(data);
+    } catch (err) {
+      setLiveError(err?.detail || err?.message || 'Unable to load dashboard analytics from the backend.');
+    } finally {
+      setIsRefreshing(false);
+    }
+  }, [isLive]);
+
+  useEffect(() => {
+    if (!isLive) return;
+    fetchLiveDashboard(dateRange);
+  }, [isLive, dateRange, fetchLiveDashboard]);
+
+  const activeKpis = useMemo(() => {
+    if (!isLive) {
+      return DASHBOARD_KPIS_BY_RANGE[dateRange] || DASHBOARD_KPIS_BY_RANGE['24h'];
+    }
+    const c = liveOverview?.counts || {};
+    const totalIntersections = c.total_intersections ?? 0;
+    const activeIntersections = c.active_intersections ?? 0;
+    const activeJobs = c.jobs?.running ?? 0;
+    const totalExperiments = c.total_experiments ?? 0;
+    const completedExperiments = c.completed_experiments ?? 0;
+    const totalVideos = c.total_videos ?? 0;
+    const totalAnalyses = c.total_video_analyses ?? 0;
+    const benchmarks = liveOverview?.controller_benchmarks || [];
+    const avgWait =
+      benchmarks.length > 0 && benchmarks[0].avg_waiting_time != null
+        ? Number(benchmarks[0].avg_waiting_time).toFixed(1)
+        : '—';
+    const throughput =
+      benchmarks.length > 0 && benchmarks[0].throughput != null
+        ? formatNumber(Math.round(benchmarks[0].throughput))
+        : '—';
+
+    return {
+      summary: {
+        processedVideos: totalAnalyses,
+        completedSimulations: completedExperiments,
+      },
+      totalIntersections: {
+        value: String(totalIntersections),
+        subtitle: `${activeIntersections} active · ${totalVideos} videos`,
+        trend: { direction: 'neutral', value: liveOverview?.scope === 'system' ? 'System' : 'Personal', label: 'scope' },
+      },
+      activeSimulations: {
+        value: String(activeJobs),
+        subtitle: `${totalExperiments} total experiments`,
+        badge: {
+          label: activeJobs > 0 ? 'RUNNING' : 'IDLE',
+          tone: activeJobs > 0 ? 'warning' : 'success',
+        },
+      },
+      avgWaitingTime: {
+        value: avgWait === '—' ? '—' : `${avgWait}s`,
+        subtitle: liveOverview?.best_controller
+          ? `Best: ${formatControllerLabel(liveOverview.best_controller)}`
+          : 'No completed simulations yet',
+        trend: { direction: 'neutral', value: `${c.total_ga_runs ?? 0} GA / ${c.total_rl_models ?? 0} RL`, label: 'artifacts' },
+      },
+      flowEfficiency: {
+        value: throughput === '—' ? '—' : `${throughput}`,
+        subtitle: benchmarks.length > 0 ? 'Mean throughput (veh)' : 'Run simulation to measure',
+        trend: { direction: 'neutral', value: `${completedExperiments} done`, label: 'runs' },
+      },
+    };
+  }, [isLive, liveOverview, dateRange]);
+
   const chartSeries = TRAFFIC_SERIES_BY_RANGE[chartRange] || TRAFFIC_SERIES_BY_RANGE['6h'];
+
+  const liveBenchmarks = useMemo(() => {
+    if (!isLive) return CONTROLLER_PERFORMANCE_BENCHMARKS;
+    const colors = { fixed_time: '#94A3B8', ga: '#38BDF8', rl: '#34D399' };
+    return (liveOverview?.controller_benchmarks || []).map((b) => ({
+      controller_type: b.controller_type,
+      shortLabel: formatControllerLabel(b.controller_type),
+      avgWaitingTime: Number(b.avg_waiting_time || 0),
+      throughput: Number(b.throughput || 0),
+      color: colors[b.controller_type] || '#60A5FA',
+    }));
+  }, [isLive, liveOverview]);
+
+  const liveActivities = useMemo(() => {
+    if (!isLive) return RECENT_ACTIVITY_FIXTURES;
+    return (liveOverview?.recent_activity || []).map((a, idx) => ({
+      id: a.id || `act-${idx}`,
+      icon: a.type === 'video' ? 'videocam' : a.type === 'report' ? 'assessment' : 'science',
+      tone: a.status === 'FAILED' ? 'error' : a.status === 'COMPLETED' ? 'success' : 'primary',
+      title: a.title || a.code || 'System Event',
+      detail: a.detail || a.status || '',
+      timeAgo: a.created_at ? new Date(a.created_at).toLocaleString() : 'Recent',
+    }));
+  }, [isLive, liveOverview]);
 
   const filteredExperiments = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
+    if (isLive) {
+      const rows = (liveOverview?.recent_experiments || []).map((e) => ({
+        id: e.code || String(e.id),
+        code: e.code || String(e.id),
+        title: e.name,
+        controller_type: e.controller_type,
+        scenario: e.scenario,
+        status: e.status,
+        avgWait: e.avg_waiting_time != null ? `${Number(e.avg_waiting_time).toFixed(1)}s` : '—',
+        createdAt: e.created_at ? String(e.created_at).slice(0, 10) : '—',
+      }));
+      if (!query) return rows;
+      return rows.filter(
+        (exp) =>
+          exp.code.toLowerCase().includes(query) ||
+          exp.title.toLowerCase().includes(query) ||
+          exp.controller_type.toLowerCase().includes(query) ||
+          exp.scenario.toLowerCase().includes(query)
+      );
+    }
     return RECENT_EXPERIMENTS_FIXTURES.filter((exp) => {
       const matchesRange = exp.ranges.includes(dateRange);
       if (!matchesRange) return false;
@@ -334,10 +460,15 @@ export default function Dashboard() {
         formatControllerLabel(exp.controller_type).toLowerCase().includes(query)
       );
     });
-  }, [dateRange, searchQuery]);
+  }, [isLive, liveOverview, dateRange, searchQuery]);
 
   const handleRefresh = () => {
     if (isRefreshing) return;
+    if (isLive) {
+      setRefreshCount((prev) => prev + 1);
+      fetchLiveDashboard(dateRange);
+      return;
+    }
     setIsRefreshing(true);
     setTimeout(() => {
       setIsRefreshing(false);
@@ -355,7 +486,7 @@ export default function Dashboard() {
       {/* Page Header & Controls */}
       <PageHeader
         title="Traffic Intelligence Dashboard"
-        illustrative
+        illustrative={!isLive}
         illustrativeLabel="Illustrative sample data"
         description={`Monitor corridor traffic conditions, active SUMO workers, and signal optimization performance. Processed videos: ${activeKpis.summary.processedVideos} · Completed simulations: ${activeKpis.summary.completedSimulations}${refreshCount > 0 ? ` · Refreshed (${refreshCount})` : ''}.`}
         actions={
@@ -388,6 +519,15 @@ export default function Dashboard() {
           </>
         }
       />
+
+      {liveError ? (
+        <ErrorMessage
+          variant="banner"
+          title="Dashboard API error"
+          message={liveError}
+          onRetry={() => fetchLiveDashboard(dateRange)}
+        />
+      ) : null}
 
       {/* Top 4 KPI Cards */}
       <section
@@ -446,7 +586,7 @@ export default function Dashboard() {
       {/* Section 2 & 3: Intersection Monitoring + Controller Performance */}
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
         <IntersectionMonitoringCard />
-        <ControllerPerformanceCard benchmarks={CONTROLLER_PERFORMANCE_BENCHMARKS} />
+        <ControllerPerformanceCard benchmarks={liveBenchmarks} />
       </section>
 
       {/* Section 4 & 5: Recent Experiments + Recent Activity */}
@@ -455,12 +595,12 @@ export default function Dashboard() {
           <RecentExperiments
             experiments={filteredExperiments}
             loading={isRefreshing}
-            illustrative
+            illustrative={!isLive}
             hasActiveFilter={Boolean(searchQuery.trim()) || dateRange === '1h'}
             onClearFilter={handleResetFilters}
           />
         </div>
-        <RecentActivityCard activities={RECENT_ACTIVITY_FIXTURES} />
+        <RecentActivityCard activities={liveActivities} />
       </section>
     </div>
   );

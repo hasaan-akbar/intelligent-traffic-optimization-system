@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { PrimaryButton } from '../components/common/Button';
 import { ErrorMessage } from '../components/common/ErrorMessage';
 import { FormField, getInputClasses } from '../components/common/FormField';
@@ -9,6 +9,7 @@ import { validateLoginForm } from '../utils/validation';
 
 export default function Login() {
   const auth = useAuth();
+  const navigate = useNavigate();
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -61,6 +62,16 @@ export default function Login() {
     setIsSubmitting(true);
 
     try {
+      if (auth?.isLiveMode && auth?.login) {
+        await auth.login({
+          email: email.trim(),
+          password,
+          remember: rememberMe,
+        });
+        navigate('/dashboard', { replace: true });
+        return;
+      }
+
       let signedInPreview;
       if (auth?.loginPreview) {
         signedInPreview = await auth.loginPreview({
@@ -78,7 +89,7 @@ export default function Login() {
       }
       setPreviewSuccess(signedInPreview);
     } catch (err) {
-      setFormError(err?.message || 'Unable to verify credentials in preview mode.');
+      setFormError(err?.detail || err?.message || 'Unable to sign in. Check your credentials and try again.');
     } finally {
       setIsSubmitting(false);
     }

@@ -1,5 +1,7 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { simulationApi } from '../services/simulationApi';
 import { formatControllerLabel } from '../utils/formatters';
+import { useAuth } from './useAuth';
 import {
   buildIllustrativeLanes,
   DEFAULT_SIMULATION_CONFIG,
@@ -44,6 +46,8 @@ function buildInitialLogs(config) {
 }
 
 export function useSimulation(initialConfig = DEFAULT_SIMULATION_CONFIG) {
+  const auth = useAuth();
+  const isLive = Boolean(auth?.isLiveMode && auth?.isAuthenticated);
   const [config, setConfig] = useState(initialConfig);
   const [configErrors, setConfigErrors] = useState({});
   const [status, setStatus] = useState('idle'); // idle | running | paused | completed | failed
@@ -52,6 +56,34 @@ export function useSimulation(initialConfig = DEFAULT_SIMULATION_CONFIG) {
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
   const [tickCount, setTickCount] = useState(0);
   const [logs, setLogs] = useState(() => buildInitialLogs(initialConfig));
+  const [liveResultMetrics, setLiveResultMetrics] = useState(null);
+  const [liveError, setLiveError] = useState('');
+  const [activeJobId, setActiveJobId] = useState(null);
+  const [availableGaPlans, setAvailableGaPlans] = useState([]);
+  const [availableRlModels, setAvailableRlModels] = useState([]);
+  const pollRef = useRef(null);
+
+  useEffect(() => {
+    if (!isLive) return undefined;
+    let active = true;
+    Promise.allSettled([
+      simulationApi.listGaRuns({ status: 'COMPLETED', limit: 20 }),
+      simulationApi.listRlModels({ status: 'READY', limit: 20 }),
+    ]).then(([gaRes, rlRes]) => {
+      if (!active) return;
+      if (gaRes.status === 'fulfilled') setAvailableGaPlans(gaRes.value?.items || []);
+      if (rlRes.status === 'fulfilled') setAvailableRlModels(rlRes.value?.items || []);
+    });
+    return () => {
+      active = false;
+    };
+  }, [isLive]);
+
+  useEffect(() => {
+    return () => {
+      if (pollRef.current) clearInterval(pollRef.current);
+    };
+  }, []);
 
   const activePhase = PHASE_SEQUENCE[phaseIndex % PHASE_SEQUENCE.length];
 
@@ -100,8 +132,114 @@ export function useSimulation(initialConfig = DEFAULT_SIMULATION_CONFIG) {
     return Object.keys(merged).length === 0;
   }, [config]);
 
-  const startSimulation = useCallback(() => {
+  const startSimulation = useCallback(async () => {
     if (!validateCurrentConfig()) return false;
+
+    if (isLive) {
+      if (status === 'running' && activeJobId) return false;
+      setLiveResultMetrics(null);
+      setLiveError('');
+      setStatus('running');
+      const evalScenario = config.scenario === 'rush_hour' ? 'rush_hour' : 'balanced';
+      const payload = {
+        controller: config.controllerType || 'fixed_time',
+        scenario: evalScenario,
+        seeds: [Number(config.seed) || 101],
+        end_time: Number(config.duration) || 600,
+      };
+
+      if (payload.controller === 'ga') {
+        const matchedGa = availableGaPlans.find(
+          (p) => p.scenario === evalScenario && p.plan_path
+        );
+        if (matchedGa?.plan_path) {
+          payload.ga_plan_path = matchedGa.plan_path;
+          appendLog(
+            'INFO',
+            `Resolved GA plan ${matchedGa.code} (${matchedGa.plan_path}, g_ns=${matchedGa.best_plan?.g_ns ?? '?'}s, g_ew=${matchedGa.best_plan?.g_ew ?? '?'}s).`,
+            0
+          );
+        }
+      } else if (payload.controller === 'rl') {
+        const matchedRl = availableRlModels.find(
+          (m) => m.scenario === evalScenario && m.model_path
+        );
+        if (matchedRl?.model_path) {
+          payload.rl_policy_path = matchedRl.model_path;
+          appendLog('INFO', `Resolved RL policy ${matchedRl.code} (${matchedRl.model_path}).`, 0);
+        }
+      }
+
+      appendLog(
+        'INFO',
+        `Submitting live SUMO evaluation job (controller=${payload.controller}, scenario=${evalScenario}, duration=${payload.end_time}s)…`,
+        0
+      );
+      try {
+        const job = await simulationApi.submitControllerEvaluation(payload);
+        setActiveJobId(job.job_id);
+        appendLog('INFO', `Background SUMO job ${job.job_id} queued (${job.status}).`, 0);
+
+        if (pollRef.current) clearInterval(pollRef.current);
+        let sawRunning = false;
+        pollRef.current = setInterval(async () => {
+          try {
+            const jobState = await simulationApi.getJob(job.job_id);
+            if (jobState.status === 'RUNNING' && !sawRunning) {
+              sawRunning = true;
+              appendLog('INFO', `SUMO / TraCI job ${job.job_id} is RUNNING…`, 0);
+            } else if (jobState.status === 'COMPLETED') {
+              clearInterval(pollRef.current);
+              setActiveJobId(null);
+              const ep = jobState.result?.episodes?.[0] || null;
+              if (ep) {
+                setLiveResultMetrics({
+                  elapsedSeconds: Number(payload.end_time),
+                  durationSeconds: Number(payload.end_time),
+                  totalVehicles: Number(ep.vehicles_departed ?? ep.throughput ?? 0),
+                  activeVehicles: Number(ep.vehicles_pending ?? 0),
+                  avgWaitTime: Number(ep.avg_waiting_time ?? 0),
+                  avgSpeed: Number(((ep.avg_speed ?? 0) * 3.6).toFixed(1)),
+                  queueLength: Number(ep.avg_queue_length ?? 0),
+                  throughput: Number(ep.throughput ?? 0),
+                });
+                appendLog(
+                  'INFO',
+                  `SUMO job ${job.job_id} COMPLETED: avg_wait=${Number(ep.avg_waiting_time).toFixed(2)}s, avg_queue=${Number(ep.avg_queue_length).toFixed(2)}, throughput=${ep.throughput} veh.`,
+                  Number(payload.end_time)
+                );
+              } else {
+                appendLog('INFO', `Live SUMO job ${job.job_id} completed.`, Number(payload.end_time));
+              }
+              setElapsedSeconds(Number(payload.end_time));
+              setStatus('completed');
+            } else if (jobState.status === 'FAILED' || jobState.status === 'CANCELLED') {
+              clearInterval(pollRef.current);
+              setActiveJobId(null);
+              const errMsg = jobState.error_message || `SUMO job ${jobState.status.toLowerCase()}.`;
+              setLiveError(errMsg);
+              setStatus('failed');
+              appendLog('ERROR', errMsg, 0);
+            }
+          } catch (pollErr) {
+            clearInterval(pollRef.current);
+            setActiveJobId(null);
+            const errMsg = pollErr?.detail || pollErr?.message || 'Failed to poll SUMO job.';
+            setLiveError(errMsg);
+            setStatus('failed');
+            appendLog('ERROR', errMsg, 0);
+          }
+        }, 2500);
+        return true;
+      } catch (err) {
+        const errMsg = err?.detail || err?.message || 'Unable to start SUMO simulation job.';
+        setLiveError(errMsg);
+        setStatus('failed');
+        appendLog('ERROR', errMsg, 0);
+        return false;
+      }
+    }
+
     setElapsedSeconds((prev) => (prev === 0 || status === 'completed' || status === 'failed' ? 1122 : prev));
     setPhaseIndex(0);
     setStatus('running');
@@ -111,13 +249,34 @@ export function useSimulation(initialConfig = DEFAULT_SIMULATION_CONFIG) {
       1122
     );
     return true;
-  }, [validateCurrentConfig, status, appendLog, config.name, config.controllerType]);
+  }, [
+    isLive,
+    activeJobId,
+    availableGaPlans,
+    availableRlModels,
+    validateCurrentConfig,
+    status,
+    appendLog,
+    config.name,
+    config.controllerType,
+    config.scenario,
+    config.seed,
+    config.duration,
+  ]);
 
   const pauseSimulation = useCallback(() => {
     if (status !== 'running') return;
+    if (isLive) {
+      appendLog(
+        'WARN',
+        'Live pause/resume is not supported by batch SUMO CLI execution (C-06). Use Stop to cancel the job.',
+        elapsedSeconds
+      );
+      return;
+    }
     setStatus('paused');
     appendLog('WARN', `Preview paused at step ${elapsedSeconds}. Click Resume to continue.`, elapsedSeconds);
-  }, [status, elapsedSeconds, appendLog]);
+  }, [isLive, status, elapsedSeconds, appendLog]);
 
   const resumeSimulation = useCallback(() => {
     if (status !== 'paused') return;
@@ -125,12 +284,24 @@ export function useSimulation(initialConfig = DEFAULT_SIMULATION_CONFIG) {
     appendLog('INFO', `Resumed illustrative preview at ${speed}.`, elapsedSeconds);
   }, [status, speed, elapsedSeconds, appendLog]);
 
-  const stopSimulation = useCallback(() => {
+  const stopSimulation = useCallback(async () => {
     if (status !== 'running' && status !== 'paused') return;
+    if (isLive && activeJobId) {
+      if (pollRef.current) clearInterval(pollRef.current);
+      try {
+        await simulationApi.cancelJob(activeJobId);
+      } catch {
+        // ignore
+      }
+      setStatus('idle');
+      setActiveJobId(null);
+      appendLog('WARN', `Cancelled live SUMO job ${activeJobId}.`, 0);
+      return;
+    }
     setElapsedSeconds(Number(config.duration) || 3600);
     setStatus('completed');
     appendLog('INFO', 'Illustrative preview stopped and marked Completed.', Number(config.duration) || 3600);
-  }, [status, config.duration, appendLog]);
+  }, [isLive, activeJobId, status, config.duration, appendLog]);
 
   const resetSimulation = useCallback(() => {
     setStatus('idle');
@@ -173,7 +344,7 @@ export function useSimulation(initialConfig = DEFAULT_SIMULATION_CONFIG) {
 
   // Lightweight illustrative timer active strictly in frontend preview mode while running
   useEffect(() => {
-    if (status !== 'running') return undefined;
+    if (isLive || status !== 'running') return undefined;
     const speedObj = SIMULATION_SPEEDS.find((item) => item.value === speed) || SIMULATION_SPEEDS[1];
     const intervalMs = Math.max(250, Math.round(1200 / speedObj.multiplier));
     const durationSecs = Number(config.duration) || 3600;
@@ -200,6 +371,9 @@ export function useSimulation(initialConfig = DEFAULT_SIMULATION_CONFIG) {
   );
 
   const metrics = useMemo(() => {
+    if (isLive && liveResultMetrics) {
+      return liveResultMetrics;
+    }
     const durationSecs = Number(config.duration) || 3600;
     const profile = DENSITY_PROFILES[config.density] || DENSITY_PROFILES.medium;
 
@@ -256,6 +430,11 @@ export function useSimulation(initialConfig = DEFAULT_SIMULATION_CONFIG) {
     lanes,
     metrics,
     logs,
+    isLive,
+    liveError,
+    activeJobId,
+    availableGaPlans,
+    availableRlModels,
     updateConfig,
     setSpeed,
     startSimulation,

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { DangerButton, PrimaryButton } from '../components/common/Button';
 import { ConfirmDialog } from '../components/common/ConfirmDialog';
 import { EmptyState } from '../components/common/EmptyState';
@@ -7,6 +7,9 @@ import { PageHeader } from '../components/common/PageHeader';
 import { SearchInput } from '../components/common/SearchInput';
 import { IllustrativeBadge, StatusBadge } from '../components/common/StatusBadge';
 import { PerformanceChart } from '../components/results/PerformanceChart';
+import { useAuth } from '../hooks/useAuth';
+import { experimentApi } from '../services/experimentApi';
+import { reportApi } from '../services/reportApi';
 import { formatControllerLabel, formatNumber, formatScenarioLabel } from '../utils/formatters';
 import {
   INITIAL_REPORTS_FIXTURES,
@@ -60,11 +63,50 @@ function validateReportForm(config) {
   };
 }
 
+function mapApiReport(row) {
+  const typeObj = REPORT_TYPES.find((t) => t.value === row.report_type) || REPORT_TYPES[0];
+  const createdDate = row.created_at ? String(row.created_at).slice(0, 10) : '—';
+  const summary = row.summary_payload || {};
+  return {
+    dbId: row.id,
+    id: row.code || String(row.id),
+    name: row.name,
+    reportType: row.report_type,
+    reportTypeLabel: typeObj.label,
+    experimentId: row.experiment_id ? String(row.experiment_id) : 'N/A',
+    intersectionId: 'INT-001',
+    scenario: 'balanced',
+    controllerType: 'fixed_time',
+    generatedDate: createdDate,
+    generatedLabel: createdDate,
+    recent: true,
+    format: row.format,
+    status: row.status,
+    seed: 42,
+    durationSec: 3600,
+    executiveSummary: `Generated ${row.format} ${typeObj.label} (${row.code}) stored on the ITSOS backend.`,
+    metrics: Array.isArray(summary.metrics)
+      ? summary.metrics.map((m) => ({ label: m.label, value: String(m.value), unit: m.unit || '' }))
+      : [],
+    chartTitle: 'Report Metrics',
+    chartSubtitle: `${row.code} · Live Backend Report`,
+    chartData: [],
+    tableRows: [],
+    conclusion: `Verified backend ${row.format} artifact (${row.file_size_bytes || 0} bytes).`,
+  };
+}
+
 export default function Reports() {
+  const auth = useAuth();
+  const isLive = Boolean(auth?.isLiveMode && auth?.isAuthenticated);
+
   const [config, setConfig] = useState(REPORT_DEFAULT_CONFIG);
   const [errors, setErrors] = useState({});
-  const [reports, setReports] = useState(INITIAL_REPORTS_FIXTURES);
-  const [selectedReportId, setSelectedReportId] = useState(INITIAL_REPORTS_FIXTURES[0].id);
+  const [reports, setReports] = useState(() => (isLive ? [] : INITIAL_REPORTS_FIXTURES));
+  const [liveExperiments, setLiveExperiments] = useState([]);
+  const [selectedReportId, setSelectedReportId] = useState(() =>
+    isLive ? null : INITIAL_REPORTS_FIXTURES[0].id
+  );
 
   // History filters
   const [searchQuery, setSearchQuery] = useState('');
@@ -72,21 +114,59 @@ export default function Reports() {
   const [formatFilter, setFormatFilter] = useState('all');
 
   // Generation & action feedback state
-  const [genState, setGenState] = useState({
-    status: 'success', // 'idle' | 'loading' | 'success' | 'error'
-    title: 'Sample report preview ready',
-    detail:
-      'EXP-208 illustrative comparison metrics and chart are loaded in Report Preview below.',
-  });
+  const [genState, setGenState] = useState(() =>
+    isLive
+      ? {
+          status: 'idle',
+          title: 'Live Reports Ready',
+          detail: 'Select a completed experiment and format (PDF or CSV) to generate a backend report.',
+        }
+      : {
+          status: 'success', // 'idle' | 'loading' | 'success' | 'error'
+          title: 'Sample report preview ready',
+          detail:
+            'EXP-208 illustrative comparison metrics and chart are loaded in Report Preview below.',
+        }
+  );
   const [deleteTarget, setDeleteTarget] = useState(null);
   const genTimerRef = useRef(null);
   const counterRef = useRef(500);
 
+  const loadLiveReports = useCallback(async () => {
+    if (!isLive) return;
+    try {
+      const [rptData, expData] = await Promise.all([
+        reportApi.listReports({ limit: 50 }),
+        experimentApi.listExperiments({ limit: 50 }),
+      ]);
+      const mappedReports = (rptData?.items || []).map(mapApiReport);
+      setReports(mappedReports);
+      if (mappedReports.length > 0) {
+        setSelectedReportId((prev) => prev || mappedReports[0].id);
+      }
+      const exps = expData?.items || [];
+      setLiveExperiments(exps);
+      if (exps.length > 0) {
+        setConfig((prev) => ({
+          ...prev,
+          experimentId: String(exps[0].id),
+        }));
+      }
+    } catch (err) {
+      setGenState({
+        status: 'error',
+        title: 'Failed to load reports',
+        detail: err?.detail || err?.message || 'Unable to fetch reports from the ITSOS backend.',
+      });
+    }
+  }, [isLive]);
+
   useEffect(() => {
+    if (isLive) loadLiveReports();
     return () => {
       if (genTimerRef.current) window.clearTimeout(genTimerRef.current);
     };
-  }, []);
+  }, [isLive, loadLiveReports]);
 
   const selectedReport = useMemo(
     () => reports.find((r) => r.id === selectedReportId) || reports[0] || null,
@@ -135,7 +215,7 @@ export default function Reports() {
     });
   };
 
-  const handleGenerateReport = () => {
+  const handleGenerateReport = async () => {
     const check = validateReportForm(config);
     setErrors(check.errors);
     if (!check.valid) {
@@ -144,6 +224,41 @@ export default function Reports() {
         title: 'Report configuration incomplete',
         detail: 'Fix the highlighted fields before generating a sample report.',
       });
+      return;
+    }
+
+    if (isLive) {
+      if (genState.status === 'loading') return;
+      setGenState({
+        status: 'loading',
+        title: `Generating ${config.format} report…`,
+        detail: `Requesting backend ${config.format} generation for "${config.reportName.trim()}".`,
+      });
+      try {
+        const numericExpId = /^\d+$/.test(String(config.experimentId))
+          ? Number(config.experimentId)
+          : liveExperiments.find((e) => e.code === config.experimentId)?.id;
+        const created = await reportApi.generateReport({
+          name: config.reportName.trim(),
+          report_type: config.reportType === 'comparison' ? 'controller_comparison' : config.reportType === 'ga' ? 'ga_optimization' : config.reportType === 'rl' ? 'rl_training' : 'simulation',
+          format: config.format,
+          experiment_id: numericExpId || undefined,
+        });
+        const mapped = mapApiReport(created);
+        setReports((prev) => [mapped, ...prev]);
+        setSelectedReportId(mapped.id);
+        setGenState({
+          status: 'success',
+          title: `Report generated (${mapped.id})`,
+          detail: `"${mapped.name}" (${mapped.format}) persisted on backend and ready for download.`,
+        });
+      } catch (err) {
+        setGenState({
+          status: 'error',
+          title: 'Report generation failed',
+          detail: err?.detail || err?.message || 'Unable to generate report on backend.',
+        });
+      }
       return;
     }
 
@@ -196,8 +311,26 @@ export default function Reports() {
     }, 150);
   };
 
-  const handleDownloadReport = (report) => {
+  const handleDownloadReport = async (report) => {
     if (!report || report.status !== 'Completed') return;
+    if (isLive && report.dbId) {
+      try {
+        const downloaded = await reportApi.downloadReport(report.dbId);
+        reportApi.triggerBrowserDownload(downloaded);
+        setGenState({
+          status: 'success',
+          title: `Downloaded ${report.format} (${report.id})`,
+          detail: `Downloaded verified backend file "${downloaded.filename}".`,
+        });
+      } catch (err) {
+        setGenState({
+          status: 'error',
+          title: 'Download failed',
+          detail: err?.detail || err?.message || 'Unable to download report file.',
+        });
+      }
+      return;
+    }
     if (report.format === 'CSV') {
       const csv = buildReportSampleCsv(report);
       const safeName = report.name.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
@@ -242,9 +375,22 @@ export default function Reports() {
     });
   };
 
-  const handleConfirmDelete = () => {
+  const handleConfirmDelete = async () => {
     if (!deleteTarget) return;
     const removed = deleteTarget;
+    if (isLive && removed.dbId) {
+      try {
+        await reportApi.deleteReport(removed.dbId);
+      } catch (err) {
+        setGenState({
+          status: 'error',
+          title: 'Delete failed',
+          detail: err?.detail || err?.message || 'Unable to delete report.',
+        });
+        setDeleteTarget(null);
+        return;
+      }
+    }
     setReports((prev) => {
       const remaining = prev.filter((item) => item.id !== removed.id);
       if (selectedReportId === removed.id) {

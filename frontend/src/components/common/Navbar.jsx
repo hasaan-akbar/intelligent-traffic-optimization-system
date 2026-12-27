@@ -13,6 +13,7 @@ export function Navbar({
   onOpenMobileMenu,
   user = { name: 'Researcher Workspace', role: 'Registered User' },
   onSignOut,
+  systemHealth = null,
 }) {
   const [profileOpen, setProfileOpen] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
@@ -78,13 +79,54 @@ export function Navbar({
               className="absolute right-0 mt-2 w-72 rounded-md bg-surface-container-high border border-outline-variant p-4 shadow-surface-popover"
             >
               <div className="flex items-center justify-between pb-2 border-b border-outline-variant">
-                <span className="font-label text-label-md text-on-surface">Notifications</span>
-                <span className="font-mono text-mono-sm text-outline">Frontend Demo</span>
+                <span className="font-label text-label-md text-on-surface">
+                  {systemHealth ? 'System Health' : 'Notifications'}
+                </span>
+                <span className="font-mono text-mono-sm text-outline">
+                  {systemHealth
+                    ? systemHealth.backendAvailable && systemHealth.databaseAvailable
+                      ? 'Live API'
+                      : 'Degraded'
+                    : 'Frontend Demo'}
+                </span>
               </div>
-              <p className="mt-3 font-body text-body-sm text-on-surface-variant">
-                No live backend or SUMO worker notifications yet. Job alerts will appear here once
-                API integration is connected.
-              </p>
+              {systemHealth ? (
+                <ul className="mt-3 flex flex-col gap-1.5 font-body text-body-sm text-on-surface-variant">
+                  <li className="flex items-center justify-between">
+                    <span>Backend API</span>
+                    <span className={systemHealth.backendAvailable ? 'text-success font-mono' : 'text-error font-mono'}>
+                      {systemHealth.backendAvailable ? 'Online' : 'Offline'}
+                    </span>
+                  </li>
+                  <li className="flex items-center justify-between">
+                    <span>MySQL Database</span>
+                    <span className={systemHealth.databaseAvailable ? 'text-success font-mono' : 'text-error font-mono'}>
+                      {systemHealth.databaseAvailable ? 'Connected' : 'Unavailable'}
+                    </span>
+                  </li>
+                  <li className="flex items-center justify-between">
+                    <span>Python ML Engine</span>
+                    <span className={systemHealth.mlReady ? 'text-success font-mono' : 'text-warning font-mono'}>
+                      {systemHealth.mlReady ? 'Ready' : systemHealth.pythonAvailable ? 'Partial' : 'Unavailable'}
+                    </span>
+                  </li>
+                  <li className="flex items-center justify-between">
+                    <span>SUMO Simulator</span>
+                    <span className={systemHealth.sumoAvailable ? 'text-success font-mono' : 'text-warning font-mono'}>
+                      {systemHealth.sumoAvailable ? 'Available' : 'Unavailable'}
+                    </span>
+                  </li>
+                  <li className="flex items-center justify-between pt-1 border-t border-outline-variant">
+                    <span>ML Operations</span>
+                    <span className="font-mono text-on-surface">{systemHealth.capabilitiesCount}</span>
+                  </li>
+                </ul>
+              ) : (
+                <p className="mt-3 font-body text-body-sm text-on-surface-variant">
+                  No live backend or SUMO worker notifications yet. Job alerts will appear here once
+                  API integration is connected.
+                </p>
+              )}
             </div>
           ) : null}
         </div>

@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { PrimaryButton } from '../components/common/Button';
 import { ErrorMessage } from '../components/common/ErrorMessage';
 import { FormField, getInputClasses } from '../components/common/FormField';
@@ -25,6 +25,7 @@ const INITIAL_ERRORS = {
 
 export default function Register() {
   const auth = useAuth();
+  const navigate = useNavigate();
 
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
@@ -81,6 +82,16 @@ export default function Register() {
     setIsSubmitting(true);
 
     try {
+      if (auth?.isLiveMode && auth?.register) {
+        await auth.register({
+          name: fullName.trim(),
+          email: email.trim(),
+          password,
+        });
+        navigate('/dashboard', { replace: true });
+        return;
+      }
+
       let createdPreview;
       if (auth?.registerPreview) {
         createdPreview = await auth.registerPreview({
@@ -99,7 +110,7 @@ export default function Register() {
       }
       setPreviewSuccess(createdPreview);
     } catch (err) {
-      setFormError(err?.message || 'Unable to complete registration preview.');
+      setFormError(err?.detail || err?.message || 'Unable to complete registration.');
     } finally {
       setIsSubmitting(false);
     }

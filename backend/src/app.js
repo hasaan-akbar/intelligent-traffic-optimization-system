@@ -5,11 +5,22 @@ import { env } from './config/env.js';
 import { errorHandler, notFoundHandler } from './middleware/error.middleware.js';
 import { apiRateLimiter } from './middleware/rateLimit.middleware.js';
 import { createAuthRouter } from './modules/auth/auth.routes.js';
+import { createDashboardRouter } from './modules/dashboard/dashboard.routes.js';
+import { createExperimentsRouter } from './modules/experiments/experiments.routes.js';
 import { createHealthRouter } from './modules/health/health.routes.js';
+import { createIntersectionsRouter } from './modules/intersections/intersections.routes.js';
+import { createMlEngineRouter } from './modules/ml-engine/mlEngine.routes.js';
+import { createOptimizationRouter } from './modules/optimization/optimization.routes.js';
+import { createReportsRouter } from './modules/reports/reports.routes.js';
 import { createUsersRouter } from './modules/users/users.routes.js';
+import { createVideosRouter } from './modules/videos/videos.routes.js';
 import { logger } from './utils/logger.js';
 
-export function createApp({ healthDeps = {}, enableRateLimit = env.NODE_ENV !== 'test' } = {}) {
+export function createApp({
+  healthDeps = {},
+  mlEngineDeps = {},
+  enableRateLimit = env.NODE_ENV !== 'test',
+} = {}) {
   const app = express();
 
   app.disable('x-powered-by');
@@ -47,6 +58,13 @@ export function createApp({ healthDeps = {}, enableRateLimit = env.NODE_ENV !== 
   app.use('/api/health', createHealthRouter(healthDeps));
   app.use('/api/auth', createAuthRouter({ enableRateLimit }));
   app.use('/api/users', createUsersRouter());
+  app.use('/api/ml', createMlEngineRouter(mlEngineDeps));
+  app.use('/api/dashboard', createDashboardRouter());
+  app.use('/api/intersections', createIntersectionsRouter());
+  app.use('/api/videos', createVideosRouter());
+  app.use('/api/experiments', createExperimentsRouter());
+  app.use('/api/optimization', createOptimizationRouter());
+  app.use('/api/reports', createReportsRouter());
 
   app.use(notFoundHandler);
   app.use(errorHandler);

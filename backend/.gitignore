@@ -2,3 +2,19 @@
 .env
 .env.*
 !.env.example
+
+
+# Generated ML Job Outputs
+backend/storage/jobs/
+
+# ML Datasets
+datasets/
+dataset/
+
+# Generated video files
+*.mp4
+
+
+# Generated ML job outputs
+/storage/jobs/*
+!/storage/jobs/.gitkeep

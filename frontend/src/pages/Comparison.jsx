@@ -1,10 +1,13 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { SecondaryButton } from '../components/common/Button';
+import { ErrorMessage } from '../components/common/ErrorMessage';
 import { PageHeader } from '../components/common/PageHeader';
 import { IllustrativeBadge, StatusBadge } from '../components/common/StatusBadge';
 import { ControllerComparison } from '../components/results/ControllerComparison';
 import { MetricsTable } from '../components/results/MetricsTable';
 import { PerformanceChart } from '../components/results/PerformanceChart';
+import { useAuth } from '../hooks/useAuth';
+import { simulationApi } from '../services/simulationApi';
 import {
   COMPARISON_METRICS_SCHEMA,
   CONTROLLER_KEYS,
@@ -35,6 +38,9 @@ function triggerClientDownload(filename, content, mimeType) {
 }
 
 export default function Comparison() {
+  const auth = useAuth();
+  const isLive = Boolean(auth?.isLiveMode && auth?.isAuthenticated);
+
   const [draftIntersection, setDraftIntersection] = useState('INT-001');
   const [draftScenario, setDraftScenario] = useState('medium');
   const [draftBundleId, setDraftBundleId] = useState('bundle-int001-medium-42');
@@ -47,6 +53,26 @@ export default function Comparison() {
 
   const [validationError, setValidationError] = useState('');
   const [exportFeedback, setExportFeedback] = useState('');
+  const [livePhase5, setLivePhase5] = useState(null);
+  const [apiError, setApiError] = useState('');
+
+  useEffect(() => {
+    if (!isLive) return;
+    let active = true;
+    simulationApi
+      .compareOptimization({ source: 'phase5' })
+      .then((data) => {
+        if (active) setLivePhase5(data);
+      })
+      .catch((err) => {
+        if (active) {
+          setApiError(err?.detail || err?.message || 'Unable to load Phase 5 benchmark comparison.');
+        }
+      });
+    return () => {
+      active = false;
+    };
+  }, [isLive]);
 
   const availableBundles = useMemo(
     () => getBundlesForCondition(draftIntersection, draftScenario),

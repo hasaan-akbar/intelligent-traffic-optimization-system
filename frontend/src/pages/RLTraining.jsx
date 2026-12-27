@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { DangerButton, PrimaryButton, SecondaryButton } from '../components/common/Button';
 import { DataTable } from '../components/common/DataTable';
 import { ErrorMessage } from '../components/common/ErrorMessage';
@@ -6,6 +6,8 @@ import { FormField, getInputClasses } from '../components/common/FormField';
 import { PageHeader } from '../components/common/PageHeader';
 import { IllustrativeBadge, StatusBadge } from '../components/common/StatusBadge';
 import { PerformanceChart } from '../components/results/PerformanceChart';
+import { useAuth } from '../hooks/useAuth';
+import { simulationApi } from '../services/simulationApi';
 import { formatNumber, formatScenarioLabel } from '../utils/formatters';
 import {
   RL_AGENT_TYPES,
@@ -92,12 +94,36 @@ function validateRlForm(config) {
 }
 
 export default function RLTraining() {
+  const auth = useAuth();
+  const isLive = Boolean(auth?.isLiveMode && auth?.isAuthenticated);
+
   const [config, setConfig] = useState(RL_DEFAULT_CONFIG);
   const [errors, setErrors] = useState({});
   const [status, setStatus] = useState('idle');
   const [currentEpisode, setCurrentEpisode] = useState(0);
   const [activePolicyId, setActivePolicyId] = useState(RL_TRAINED_POLICIES[0].id);
   const [evaluatedMetrics, setEvaluatedMetrics] = useState(RL_DEFAULT_PERFORMANCE);
+  const [liveModels, setLiveModels] = useState([]);
+  const [apiError, setApiError] = useState('');
+  const pollRef = useRef(null);
+
+  const loadLiveRlModels = useCallback(async () => {
+    if (!isLive) return;
+    setApiError('');
+    try {
+      const data = await simulationApi.listRlModels({ limit: 50 });
+      setLiveModels(data?.items || []);
+    } catch (err) {
+      setApiError(err?.detail || err?.message || 'Unable to load RL policy models.');
+    }
+  }, [isLive]);
+
+  useEffect(() => {
+    if (isLive) loadLiveRlModels();
+    return () => {
+      if (pollRef.current) clearInterval(pollRef.current);
+    };
+  }, [isLive, loadLiveRlModels]);
   const [logs, setLogs] = useState(RL_INITIAL_LOGS);
   const logCounterRef = useRef(RL_INITIAL_LOGS.length + 1);
 
@@ -271,11 +297,57 @@ export default function RLTraining() {
     }
   };
 
-  const handleStartTraining = () => {
+  const handleStartTraining = async () => {
     const result = validateRlForm(config);
     setErrors(result.errors);
     if (!result.valid) {
       appendLog('WARN', 'Configuration validation failed. Fix highlighted RL hyperparameters before starting.');
+      return;
+    }
+
+    if (isLive) {
+      setApiError('');
+      setStatus('training');
+      try {
+        const job = await simulationApi.submitRlOptimization({
+          scenario: config.scenario || 'balanced',
+          algorithm: config.agentType === 'dqn' ? 'dqn' : 'tabular_q_learning',
+          episodes: Number(config.episodes) || 20,
+          alpha: Number(config.learningRate) || 0.1,
+          gamma: Number(config.discountFactor) || 0.95,
+          epsilon: Number(config.explorationRate) || 1.0,
+          end_time: Number(config.maxStepsPerEpisode) || 1200,
+        });
+        appendLog('TRAIN', `Submitted live RL training job ${job.job_id} (${job.status}).`);
+        if (pollRef.current) clearInterval(pollRef.current);
+        pollRef.current = setInterval(async () => {
+          try {
+            const jobState = await simulationApi.getJob(job.job_id);
+            if (jobState.status === 'COMPLETED') {
+              clearInterval(pollRef.current);
+              setStatus('completed');
+              setCurrentEpisode(totalEpisodes);
+              appendLog('SUCCESS', `Live RL training job ${job.job_id} completed.`);
+              await loadLiveRlModels();
+            } else if (jobState.status === 'FAILED' || jobState.status === 'CANCELLED') {
+              clearInterval(pollRef.current);
+              setStatus('failed');
+              const msg = jobState.error_message || `RL training job ${jobState.status.toLowerCase()}.`;
+              setApiError(msg);
+              appendLog('ERROR', msg);
+            }
+          } catch (pollErr) {
+            clearInterval(pollRef.current);
+            setStatus('failed');
+            setApiError(pollErr?.detail || pollErr?.message || 'Failed to poll RL job status.');
+          }
+        }, 3000);
+      } catch (err) {
+        setStatus('failed');
+        const msg = err?.detail || err?.message || 'Unable to submit RL training job.';
+        setApiError(msg);
+        appendLog('ERROR', msg);
+      }
       return;
     }
 

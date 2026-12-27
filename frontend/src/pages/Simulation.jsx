@@ -43,6 +43,9 @@ export default function Simulation() {
     lanes,
     metrics,
     logs,
+    isLive,
+    liveError,
+    activeJobId,
     updateConfig,
     setSpeed,
     startSimulation,
@@ -139,8 +142,9 @@ export default function Simulation() {
             check_circle
           </span>
           <span className="font-body text-body-md">
-            Illustrative simulation preview completed ({formatNumber(metrics.durationSeconds)} s).
-            Summary metrics are displayed below for UI inspection.
+            {isLive
+              ? `SUMO / TraCI simulation completed (${formatNumber(metrics.durationSeconds)} s). Verified controller metrics are displayed below.`
+              : `Illustrative simulation preview completed (${formatNumber(metrics.durationSeconds)} s). Summary metrics are displayed below for UI inspection.`}
           </span>
         </div>
       ) : null}
@@ -148,8 +152,12 @@ export default function Simulation() {
       {status === 'failed' ? (
         <ErrorMessage
           variant="banner"
-          title="Simulation worker error (Preview)"
-          message={`Simulated TraCI failure for ${config.sumoConfig}. Retry or reset the configuration.`}
+          title={isLive ? 'Simulation execution failed' : 'Simulation worker error (Preview)'}
+          message={
+            isLive && liveError
+              ? liveError
+              : `Simulated TraCI failure for ${config.sumoConfig}. Retry or reset the configuration.`
+          }
           onRetry={startSimulation}
           retryLabel="Retry simulation"
         />
